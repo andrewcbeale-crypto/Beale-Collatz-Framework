@@ -1,0 +1,10 @@
+name = "beale-collatz"
+version = "1.0.0"
+defaultTargets = ["BealeCollatzLemmas"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com"
+
+[[lean_lib]]
+name = "BealeCollatzLemmas"
