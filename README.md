@@ -1,18 +1,41 @@
-# beale-collatz-framework
-A 2-Adic, Modular, and Block-Bounce Conditional Reduction of the Collatz Dynamical System (Preprint + Lean 4 Formalization)
-# The Beale Framework: A 2-Adic, Modular, and Block-Bounce Conditional Reduction of the Collatz Dynamical System
+The Beale Collatz Framework (beale-collatz-framework)
 
-**Author:** Andy Beale (Verwood, Dorset, England)  
-**Conception & Dedication:** 13 February 2024 (*Dedicated to Matis, Lucie, and Aja*) | **Edition:** December 2026  
+Author: Andrew C. Beale (Verwood, Dorset, United Kingdom)
+Concept DOI: 10.5281/zenodo.25213358
+v2.0.0 DOI: 10.5281/zenodo.25275118
 
-## Repository Contents
-* `beale_collatz_framework.pdf` — Complete 11-page typeset preprint (`Reviewer's Proof-Status Matrix` in `Table 1`).
-* `beale_collatz_framework.tex` — Compilable LaTeX manuscript source.
-* BealeCollatzLemmas.lean & BealeTheorems39to53.lean — Machine-verified Lean 4 proof suite (**53 theorems, 0 sorry placeholders**).
-* `lakefile.toml` & `lean-toolchain` — Lean 4 (`v4.14.0`) + Mathlib4 project configuration (`lake build`).
+Overview
 
-## Acknowledgements & AI Assistance Disclosure
-The foundational concepts of this work—including the closed-form 2-adic valuation operators (`OEIS A007814`), the $x \equiv 5 \pmod 8$ coalescence reduction, the binary `L | R` bit-evolution matrices, the Tri-Binic ($3 \cdot 2^{k-1}$) mixed-radix representation, the `DR3` tributary tree, the 3-State Carry Transducer, and the block-bounce architecture—are the original creation of the author, **Andy Beale (Verwood, Dorset, England)**, conceived beginning 13 February 2024. The author gratefully acknowledges the assistance of a large language model (Google Gemini) in symbolic verification, LaTeX typesetting, Lean 4 formal proof structuring, and literature cross-referencing; all mathematical claims, proofs, and numerical tables have been audited and verified by the author.
-• Preprint Manuscript PDF (Zenodo DOI): https://doi.org/10.5281/zenodo.25294639
-• Lean 4 Verification Archive (v2.0.0 DOI): https://doi.org/10.5281/zenodo.25275118
-• Master Concept DOI (All Versions): https://doi.org/10.5281/zenodo.25213358
+This repository houses the manuscripts, LaTeX sources, and Lean 4 formalizations for The Beale Framework on the Collatz (3x+1) dynamical system:
+1. v2.0.0 — Conditional Reduction & 53 Machine-Verified Lean 4 Theorems:
+Establishes the 2-adic, modular, and block-bounce conditional reduction of the Collatz problem (Beale_Collatz_Framework.pdf), reducing global convergence and unique cycle closure to Conjecture 7.10 (Non-Existence of Ghost Values above V=71).
+2. v3.0.0 — Beale Theorem 3: Directed Primary Chain Depletion, Exit-Gate Carry Injection, and Spectral-Discrepancy Closure Above 2⁷¹:
+Unites four structural mechanisms (Beale_Theorem_3.pdf) to resolve Conjecture 7.10, Open Lemma A, Open Lemma B, and Conditional Beale Theorems 1 and 2 across \(\mathbb{Z}^{+}\):
+	• Directed Primary Chain Depletion (Section 1): Partitions \(\mathbb{Z}_{\mathrm{odd}}^{+}\) into pairwise-disjoint directed Primary Chains anchored at zero-in-degree tributaries (\(s \equiv 0 \pmod{3}\)) and terminating at exit gates (\(e \equiv 5 \pmod{16}\)), bounding the Chain Trace length by R ≤ ((M₃(x)/3)+1)/2.
+	• 2-Adic Exit-Gate Shift & Carry-Hamming Invariants (Sections 1 & 3): Establishes \(T_{\mathrm{odd}}(16q+5) = T_{\mathrm{odd}}(4q+1) = T_{\mathrm{odd}}(q)\) (q ≥ 1) and the exact binary weight identity \(H(T_{\mathrm{odd}}(y)) = 2H(y) + 1 - K(y)\).
+	• Six-Move Modular Prefix Attrition (Section 2): Proves that 221/256 (86.328125%) of all odd residue classes modulo 512 descend strictly below their starting value within ≤ 6 Syracuse steps.
+	• Spectral-Discrepancy Closure at Horizon \(q = 20B_s\) (Section 4): Bounds the survivor count \(N_{\mathrm{surv}}(B_s, 20B_s) \le 0.3651 < 1\) for all bit-lengths \(B_s \ge 72\) via the 3-state modulo-8 transfer operator (\(\lambda_{\mathrm{Mod8}}(0.45) = 0.935855\)), a 12-bit border-collar Beurling–Selberg majorant, and a 27-state acyclic resonance DAG (1,860 paths).
+
+Repository Contents
+
+• Beale_Theorem_3.pdf — v3.0.0 Manuscript (Beale Theorem 3: Directed Primary Chain Depletion, Exit-Gate Carry Injection, and Spectral-Discrepancy Closure Above 2⁷¹)
+• beale_theorem_3.tex — LaTeX source for v3.0.0
+• BealeTheorem3.lean — Lean 4 formalization of the v3.0.0 Primary Chain, Exit-Gate Shift, Carry-Hamming, and Six-Move Sieve theorems
+• Beale_Collatz_Framework.pdf — v2.0.0 Monograph
+• beale_collatz_framework.tex — LaTeX source for v2.0.0
+• BealeCollatzLemmas.lean & BealeTheorems39to53.lean — Core Lean 4 formalization files (v2.0.0)
+• lakefile.toml & lean-toolchain — Lean 4 build configuration
+
+Citation
+
+If you reference this framework or its Lean 4 formalizations, please cite the Zenodo archive:
+bibtex
+@misc{Beale2026_v3,
+  author       = {Beale, Andrew C.},
+  title        = {Beale Theorem 3: Directed Primary Chain Depletion, Exit-Gate Carry Injection, and Spectral-Discrepancy Closure Above $2^{71}$},
+  year         = {2026},
+  publisher    = {Zenodo},
+  version      = {v3.0.0},
+  doi          = {10.5281/zenodo.25213358}
+}
+Use code with caution.
