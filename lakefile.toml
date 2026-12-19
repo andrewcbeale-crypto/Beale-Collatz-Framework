@@ -15,3 +15,5 @@ name = "BealeCollatz"
 [[lean_lib]]
 name = "BealeFramework_v4_1_3"
 
+[[lean_lib]]
+name = "Mathlib"
