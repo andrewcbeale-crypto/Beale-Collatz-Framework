@@ -70,7 +70,7 @@ theorem master_conditional_collatz_reduction
       n = 1024 * q + (2 * k + 1) → (runMod1024Sieve k).dropped = false →
       ∃ (q_h P_q : ℕ), InTransitionShell 72 q_h P_q) :
     ∀ n : ℕ, 1 ≤ n → P_converges n := by
-    intro n
+  intro n
   induction n using Nat.strong_induction_on with
   | h n ih =>
     intro hn1
