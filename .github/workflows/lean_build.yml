@@ -14,7 +14,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Elan & generate lake-manifest.json
+      - name: Install Elan & build Lean 4 project
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -23,6 +23,4 @@ jobs:
           ./elan-init -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
           LAKE_NO_CACHE=1 lake update || true
-
-      - name: Build Lean 4 project via lean-action
-        uses: leanprover/lean-action@v1
+          lake build
