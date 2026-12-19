@@ -23,6 +23,10 @@ theorem last_violation_anchor (q a b : ℕ) (hb : 0 < b) (P : ℕ → ℕ)
   have h_card_le : V.card ≤ k_max := by
     calc V.card ≤ (Finset.Icc 1 k_max).card := Finset.card_le_card h_sub_Icc
       _ = k_max := by simp
+  have h_mul : a * q < b * k_max :=
+    lt_of_lt_of_le h_count (Nat.mul_le_mul_left b h_card_le)
+  have h_div : a * q / b < k_max :=
+    (Nat.div_lt_iff_lt_mul hb).mpr h_mul
   refine ⟨k_max, Finset.mem_Icc.mpr ⟨by omega, hk_le_q⟩, hV_prop k_max hk_mem⟩
 
 /-- Checks 2–4 Complete Rational & Integer-Power Certificates (`M_ceil < 1/2000`
@@ -48,4 +52,3 @@ lemma master_four_slice_budget_lt_one :
   norm_num
 
 end BealeCollatz
-
