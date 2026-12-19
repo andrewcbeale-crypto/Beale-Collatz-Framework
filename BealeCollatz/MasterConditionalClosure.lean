@@ -65,7 +65,7 @@ theorem master_conditional_collatz_reduction
       ∃ (m : ℕ), 1 ≤ m ∧ m ≤ 6 ∧
         3 ^ m < 2 ^ (runMod1024Sieve k).S ∧
         (runMod1024Sieve k).C < (2 ^ (runMod1024Sieve k).S - 3 ^ m) * 1024 ∧
-        2 ^ (runMod1024Sieve k).S * collatzIter m n = 3 ^ m * n + (runMod1024Sieve k).C)
+        2 ^ (runMod1024Sieve k).S * sieveCollatzIter m n = 3 ^ m * n + (runMod1024Sieve k).C)
     (h_survive : ∀ (n q k : ℕ), 2 ^ 71 ≤ n → n % 2 = 1 → 1 ≤ q → k < 512 →
       n = 1024 * q + (2 * k + 1) → (runMod1024Sieve k).dropped = false →
       ∃ (q_h P_q : ℕ), InTransitionShell 72 q_h P_q) :
