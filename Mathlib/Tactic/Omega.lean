@@ -1,1 +1,0 @@
--- omega is built into Lean 4 core in v4.14.0
