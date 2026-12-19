@@ -14,3 +14,4 @@ lean_lib «BealeCollatz»
 
 @[default_target]
 lean_lib «BealeFramework_v4_1_3»
+require lean4checker from git "https://github.com" @ "main"
