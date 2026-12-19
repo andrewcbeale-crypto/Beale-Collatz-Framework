@@ -1,6 +1,5 @@
 import BealeCollatz.Definitions
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Omega
+import Mathlib.Tactic
 
 namespace BealeCollatz
 
