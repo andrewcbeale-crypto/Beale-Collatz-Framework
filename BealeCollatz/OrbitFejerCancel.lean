@@ -97,15 +97,12 @@ theorem fejerMidScaled_even_block_sum (m : ℕ) :
       simp only [Finset.mem_Ico, Finset.mem_range] at ht ⊢
       omega
     · intro t1 ht1 t2 ht2 heq
-      dsimp at ht1 ht2
       omega
     · intro k hk
-      dsimp at hk
       refine ⟨2 * m - k, ?_, by omega⟩
       simp only [Finset.mem_Ico]
       omega
     · intro t ht
-      dsimp at ht
       have hval := (fejerMidScaled_piecewise (2 * m) t (by omega)).2 (by omega)
       rw [hval]
       have hcast : ((2 * m - t : ℕ) : ℤ) = 2 * (m : ℤ) - (t : ℤ) := Nat.cast_sub (by omega)
