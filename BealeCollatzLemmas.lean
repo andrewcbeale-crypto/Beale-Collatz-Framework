@@ -85,10 +85,11 @@ theorem mod32_seven_and_twentythree (k : ℕ) :
 /-- 10. Exact 2-block scar trap recurrence: `2^n - 1` maps under `n` greedy steps to `3^n - 1`. -/
 theorem mersenne_greedy_chain_step (r n : ℕ) :
     3 * (r * 2 ^ (n + 1) + (2 ^ (n + 1) - 1)) + 1 =
-      2 * (3 * r * 2 ^ n + 2 ^ n + (2 ^ n - 1)) := by
+      2 * (3 * r * 2 ^ n + 2 * 2 ^ n + (2 ^ n - 1)) := by
   have h1 : 1 ≤ 2 ^ (n + 1) := Nat.one_le_pow (n + 1) 2 (by decide)
   have h2 : 1 ≤ 2 ^ n := Nat.one_le_pow n 2 (by decide)
   zify [h1, h2]
+  simp only [pow_succ]
   ring
 
 /-- 11. Exact algebraic identity for `3 * (r * 3^n + 3^n - 1) + 1` in 2-block scar analysis. -/
