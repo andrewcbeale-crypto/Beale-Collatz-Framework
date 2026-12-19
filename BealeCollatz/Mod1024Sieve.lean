@@ -1,3 +1,6 @@
+import BealeCollatz.Definitions
+import Mathlib.Tactic
+
 /-- Iterate `collatzStep` `m` times starting from `n`. -/
 def collatzIter : ℕ → ℕ → ℕ
   | 0, n => n
@@ -52,7 +55,7 @@ theorem sieve_trajectory_dichotomy (n : ℕ) (hn : 2 ^ 71 ≤ n) (hodd : n % 2 =
     right
     exact h_survive q k hq hk hdecomp hdrop
 
-import Mathlib.Tactic
+
 
 namespace BealeCollatz
 
