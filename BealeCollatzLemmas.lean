@@ -465,11 +465,22 @@ theorem mod64_audited_funnel_15_and_7 (u w : ℕ) :
     have h7b3 : (3 * (432 * w + 337) + 1) / 4 = 324 * w + 253 := by omega
     rw [h15a, h15b1, h15b2, h15c1, h15c2, h7a1, h7a2, h7a3, h7b1, h7b2, h7b3]
     clear h15a h15b1 h15b2 h15c1 h15c2 h7a1 h7a2 h7a3 h7b1 h7b2 h7b3
-    refine ⟨⟨rfl, by omega, (Nat.div_lt_iff_lt_mul (by decide)).mpr (by omega)⟩,
-            ⟨rfl, by omega, (Nat.div_lt_iff_lt_mul (by decide)).mpr (by omega)⟩,
-            ⟨rfl, by omega⟩,
+    have hm1 : (432 * u + 53) % 32 = 21 := by
+      have : 432 * u + 53 = 32 * (13 * u + 1) + (16 * u + 21) := by ring
+      rw [this, Nat.mul_add_mod]; omega
+    have hm2 : (324 * w + 101) % 32 = 5 := by
+      have : 324 * w + 101 = 32 * (10 * w + 3) + (4 * w + 5) := by ring
+      rw [this, Nat.mul_add_mod]; omega
+    have hm3 : (324 * w + 263) % 8 = 7 := by
+      have : 324 * w + 263 = 8 * (40 * w + 32) + (4 * w + 7) := by ring
+      rw [this, Nat.mul_add_mod]; omega
+    have hm4 : (324 * w + 253) % 16 = 13 := by
+      have : 324 * w + 253 = 16 * (20 * w + 15) + (4 * w + 13) := by ring
+      rw [this, Nat.mul_add_mod]; omega
+    refine ⟨⟨rfl, hm1, (Nat.div_lt_iff_lt_mul (by decide)).mpr (by omega)⟩,
+            ⟨rfl, hm2, (Nat.div_lt_iff_lt_mul (by decide)).mpr (by omega)⟩,
+            ⟨rfl, hm3⟩,
             ⟨rfl, rfl, by omega⟩,
-            ⟨rfl, by omega, (Nat.div_lt_iff_lt_mul (by decide)).mpr (by omega)⟩⟩
+            ⟨rfl, hm4, (Nat.div_lt_iff_lt_mul (by decide)).mpr (by omega)⟩⟩
 
 end BealeCollatz
-
