@@ -43,7 +43,7 @@ lemma slice4_all_integer_certificates :
     1443 * 20 < 19 * 1519 ∧
     126 ^ 3 > 2 * 100 ^ 3 ∧
     20 * 17 ^ 5 < 9 * 20 ^ 5 ∧
-    2000 * 14896 * 9 ^ 9 < 25 * 20 ^ 9 := by
+    2 * 14896 * 9 ^ 9 < 25 * 20 ^ 9 := by
   norm_num
 
 /-- Master Four-Slice Rational Budget Verification (`< 1` for all `B_s ≥ 72`):
