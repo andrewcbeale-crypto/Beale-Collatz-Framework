@@ -22,7 +22,7 @@ jobs:
           tar -xzf elan-x86_64-unknown-linux-gnu.tar.gz
           ./elan-init -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
-          lake update
+          LAKE_NO_CACHE=1 lake update
 
       - name: Build Lean 4 project via lean-action
         uses: leanprover/lean-action@v1
