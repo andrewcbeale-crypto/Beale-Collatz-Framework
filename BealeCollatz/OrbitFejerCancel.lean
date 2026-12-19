@@ -63,39 +63,59 @@ theorem fejerMidScaled_pair_sum (M t : ℕ) (ht : t ≤ M) (hleft : 2 * t ≤ M)
     establishing exact unit L¹ normalization of `fejerMidScaled M t / M`. -/
 theorem fejerMidScaled_even_block_sum (m : ℕ) :
     ∑ t ∈ Finset.range (2 * m + 1), fejerMidScaled (2 * m) t = 4 * (m : ℤ) ^ 2 := by
-  induction m with
-  | zero =>
-    simp [fejerMidScaled]
-  | succ m ih =>
-    have hsplit : Finset.range (2 * (m + 1) + 1) =
-        insert (2 * m + 2) (insert (2 * m + 1) (Finset.range (2 * m + 1))) := by
-      rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 1 + 1 by ring]
-      rw [Finset.range_succ, Finset.range_succ]
-    rw [hsplit, Finset.sum_insert (by simp), Finset.sum_insert (by simp)]
-    have h_last : fejerMidScaled (2 * (m + 1)) (2 * m + 2) = 0 := by
-      unfold fejerMidScaled
-      have : 2 * ((2 * m + 2 : ℕ) : ℤ) - ((2 * (m + 1) : ℕ) : ℤ) = 2 * (m : ℤ) + 2 := by push_cast; ring
-      rw [this, abs_of_nonneg (by omega)]
+  have hsplit : Finset.range (2 * m + 1) =
+      Finset.range (m + 1) ∪ Finset.Ico (m + 1) (2 * m + 1) := by
+    ext x
+    simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Ico]
+    omega
+  have hdisj : Disjoint (Finset.range (m + 1)) (Finset.Ico (m + 1) (2 * m + 1)) := by
+    rw [Finset.disjoint_left]
+    intro x hx1 hx2
+    simp only [Finset.mem_range, Finset.mem_Ico] at hx1 hx2
+    omega
+  rw [hsplit, Finset.sum_union hdisj]
+  have hleft : ∑ t ∈ Finset.range (m + 1), fejerMidScaled (2 * m) t =
+      ∑ t ∈ Finset.range (m + 1), 4 * (t : ℤ) := by
+    refine Finset.sum_congr rfl fun t ht => ?_
+    have ht_le : t ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp ht)
+    exact (fejerMidScaled_piecewise (2 * m) t (by omega)).1 (by omega)
+  have hright : ∑ t ∈ Finset.Ico (m + 1) (2 * m + 1), fejerMidScaled (2 * m) t =
+      ∑ k ∈ Finset.range m, 4 * (k : ℤ) := by
+    refine Finset.sum_nbij (fun t => 2 * m - t) ?_ ?_ ?_ ?_
+    · intro t ht
+      simp only [Finset.mem_Ico, Finset.mem_range] at ht ⊢
+      omega
+    · intro t1 ht1 t2 ht2 heq
+      simp only [Finset.mem_Ico] at ht1 ht2
+      omega
+    · intro k hk
+      simp only [Finset.mem_range] at hk
+      refine ⟨2 * m - k, ?_, by omega⟩
+      simp only [Finset.mem_Ico]
+      omega
+    · intro t ht
+      simp only [Finset.mem_Ico] at ht
+      have hval := (fejerMidScaled_piecewise (2 * m) t (by omega)).2 (by omega)
+      rw [hval]
+      have hcast : ((2 * m - t : ℕ) : ℤ) = 2 * (m : ℤ) - (t : ℤ) := Nat.cast_sub (by omega)
+      rw [hcast]
       push_cast; ring
-    have h_penult : fejerMidScaled (2 * (m + 1)) (2 * m + 1) = 4 := by
-      unfold fejerMidScaled
-      have : 2 * ((2 * m + 1 : ℕ) : ℤ) - ((2 * (m + 1) : ℕ) : ℤ) = 2 * (m : ℤ) := by push_cast; ring
-      rw [this, abs_of_nonneg (by omega)]
-      push_cast; ring
-    have h_shift : ∑ t ∈ Finset.range (2 * m + 1), fejerMidScaled (2 * (m + 1)) t =
-        (∑ t ∈ Finset.range (2 * m + 1), fejerMidScaled (2 * m) t) +
-        ∑ _t ∈ Finset.range (2 * m + 1), (4 : ℤ) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun t ht => ?_
-      have ht_le : t ≤ 2 * m := Nat.lt_succ_iff.mp (Finset.mem_range.mp ht)
-      unfold fejerMidScaled
-      have h1 : |(2 * (t : ℤ) - ((2 * (m + 1) : ℕ) : ℤ))| =
-          (2 * (m : ℤ) + 2) - 2 * (t : ℤ) := by
-        have hneg : 2 * (t : ℤ) - ((2 * (m + 1) : ℕ) : ℤ) ≤ 0 := by push_cast; omega
-        rw [abs_of_nonpos hneg]; push_cast; ring
-      have h2 : |(2 * (t : ℤ) - ((2 * m : ℕ) : ℤ))| =
-          2 * (m : ℤ) - 2 * (t : ℤ) := by
-        have hneg : 2 * (t : ℤ) - ((2 * m : ℕ) : ℤ) ≤ 0 := by push_cast; omega
+  rw [hleft, hright]
+  have hsum_succ : ∑ t ∈ Finset.range (m + 1), 4 * (t : ℤ) =
+      (∑ t ∈ Finset.range m, 4 * (t : ℤ)) + 4 * (m : ℤ) := Finset.sum_range_succ _ m
+  rw [hsum_succ]
+  have hgauss : 2 * (∑ t ∈ Finset.range m, (t : ℤ)) = (m : ℤ) * ((m : ℤ) - 1) := by
+    induction m with
+    | zero => simp
+    | succ k ihk =>
+      rw [Finset.sum_range_succ]
+      push_cast
+      linarith
+  have h4 : ∑ t ∈ Finset.range m, 4 * (t : ℤ) = 4 * ∑ t ∈ Finset.range m, (t : ℤ) := by
+    rw [← Finset.mul_sum]
+  rw [h4]
+  linarith [hgauss]
+
         rw [abs_of_nonpos hneg]; push_cast; ring
       rw [h1, h2]
       push_cast; ring
