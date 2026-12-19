@@ -408,6 +408,11 @@ theorem mod262144_three_block_scar_trap (q3 : ℕ) :
     let v2_A3 := (3 * ((243 * v1_A3 + 211) / 32) + 1) / 4
     v0_A3 % 64 = 31 ∧ v1_A3 % 32 = 31 ∧ v2_A3 % 32 = 31 := by
   dsimp
+  have h1 : (81 * (262144 * q3 + 258207) + 65) / 16 = 1327104 * q3 + 1307177 := by omega
+  have h2 : (3 * (1327104 * q3 + 1307177) + 1) / 4 = 995328 * q3 + 980383 := by omega
+  have h3 : (243 * (995328 * q3 + 980383) + 211) / 32 = 7558272 * q3 + 7444790 := by omega
+  have h4 : (3 * (7558272 * q3 + 7444790) + 1) / 4 = 5668704 * q3 + 5583592 := by omega
+  rw [h1, h2, h3, h4]
   omega
 
 /-- 37. Theorem 5.5d: Funneling of the 27 (mod 64) Corridor Into the 31 (mod 64) Scar Trap -/
@@ -417,6 +422,9 @@ theorem mod64_27_corridor_funnel (u : ℕ) :
     let x2 := (3 * x1 + 1) / 4
     x0 % 64 = 27 ∧ x2 = 144 * u + 31 ∧ x2 % 64 = 31 := by
   dsimp
+  have h1 : (3 * (128 * u + 27) + 1) / 2 = 192 * u + 41 := by omega
+  have h2 : (3 * (192 * u + 41) + 1) / 4 = 144 * u + 31 := by omega
+  rw [h1, h2]
   omega
 
 /-- 38. Theorem 5.6 (Audited): Exact Mod-64 Funnel Resolution (75% of 15 mod 64 & 75% of 7 mod 64 Descend < x0) -/
@@ -441,6 +449,18 @@ theorem mod64_audited_funnel_15_and_7 (u w : ℕ) :
      let x4_7b := (3 * x3_7b + 1) / 4
      x4_7b = 324 * w + 253 ∧ x4_7b % 16 = 13 ∧ (3 * x4_7b + 1) / 8 < x0_7b) := by
   dsimp
+  have h15a : (27 * (128 * u + 15) + 19) / 8 = 432 * u + 53 := by omega
+  have h15b1 : (27 * (256 * w + 79) + 19) / 8 = 864 * w + 269 := by omega
+  have h15b2 : (3 * (864 * w + 269) + 1) / 8 = 324 * w + 101 := by omega
+  have h15c1 : (27 * (256 * w + 207) + 19) / 8 = 864 * w + 701 := by omega
+  have h15c2 : (3 * (864 * w + 701) + 1) / 8 = 324 * w + 263 := by omega
+  have h7a1 : (9 * (128 * u + 7) + 5) / 4 = 288 * u + 17 := by omega
+  have h7a2 : (3 * (288 * u + 17) + 1) / 4 = 216 * u + 13 := by omega
+  have h7a3 : (3 * (216 * u + 13) + 1) / 8 = 81 * u + 5 := by omega
+  have h7b1 : (9 * (256 * w + 199) + 5) / 4 = 576 * w + 449 := by omega
+  have h7b2 : (3 * (576 * w + 449) + 1) / 4 = 432 * w + 337 := by omega
+  have h7b3 : (3 * (432 * w + 337) + 1) / 4 = 324 * w + 253 := by omega
+  rw [h15a, h15b1, h15b2, h15c1, h15c2, h7a1, h7a2, h7a3, h7b1, h7b2, h7b3]
   omega
 
 end BealeCollatz
