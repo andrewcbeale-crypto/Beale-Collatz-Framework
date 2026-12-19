@@ -91,7 +91,7 @@ theorem fejerMidScaled_even_block_sum (m : ℕ) :
       · have h1 := (fejerMidScaled_piecewise (2 * (m + 1)) t (by omega)).2 (by omega)
         have h2 := (fejerMidScaled_piecewise (2 * m) t (by omega)).2 (by omega)
         rw [h1, h2]; push_cast; ring
-       have h_tail : ∑ t ∈ Finset.range (2 * m + 1), (if t ≤ m then (0 : ℤ) else 8) = 8 * (m : ℤ) := by
+    have h_tail : ∑ t ∈ Finset.range (2 * m + 1), (if t ≤ m then (0 : ℤ) else 8) = 8 * (m : ℤ) := by
       clear ih h_last h_penult h_shift
       induction m with
       | zero => simp
