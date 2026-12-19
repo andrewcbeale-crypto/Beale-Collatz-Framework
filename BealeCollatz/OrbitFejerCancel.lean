@@ -64,62 +64,55 @@ theorem fejerMidScaled_pair_sum (M t : ℕ) (ht : t ≤ M) (hleft : 2 * t ≤ M)
     establishing exact unit L¹ normalization of `fejerMidScaled M t / M`. -/
 theorem fejerMidScaled_even_block_sum (m : ℕ) :
     ∑ t ∈ Finset.range (2 * m + 1), fejerMidScaled (2 * m) t = 4 * (m : ℤ) ^ 2 := by
-  have hgauss : 2 * (∑ t ∈ Finset.range m, (t : ℤ)) = (m : ℤ) * ((m : ℤ) - 1) := by
-    induction m with
-    | zero => simp
-    | succ k ihk =>
-      rw [Finset.sum_range_succ]
-      push_cast
-      calc 2 * ((∑ x ∈ Finset.range k, (x : ℤ)) + (k : ℤ))
-          = 2 * (∑ x ∈ Finset.range k, (x : ℤ)) + 2 * (k : ℤ) := by ring
-        _ = (k : ℤ) * ((k : ℤ) - 1) + 2 * (k : ℤ) := by rw [ihk]
-        _ = ((k : ℤ) + 1) * ((k : ℤ) + 1 - 1) := by ring
-  have hsplit : Finset.range (2 * m + 1) =
-      Finset.range (m + 1) ∪ Finset.Ico (m + 1) (2 * m + 1) := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Ico]
-    omega
-  have hdisj : Disjoint (Finset.range (m + 1)) (Finset.Ico (m + 1) (2 * m + 1)) := by
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    simp only [Finset.mem_range, Finset.mem_Ico] at hx1 hx2
-    omega
-  rw [hsplit, Finset.sum_union hdisj]
-  have hleft : ∑ t ∈ Finset.range (m + 1), fejerMidScaled (2 * m) t =
-      ∑ t ∈ Finset.range (m + 1), 4 * (t : ℤ) := by
-    refine Finset.sum_congr rfl fun t ht => ?_
-    have ht_le : t ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp ht)
-    exact (fejerMidScaled_piecewise (2 * m) t (by omega)).1 (by omega)
-  have hright : ∑ t ∈ Finset.Ico (m + 1) (2 * m + 1), fejerMidScaled (2 * m) t =
-      ∑ k ∈ Finset.range m, 4 * (k : ℤ) := by
-    refine Finset.sum_nbij (fun t => 2 * m - t) ?_ ?_ ?_ ?_
-    · intro t ht
-      simp only [Finset.coe_Ico, Finset.coe_range, Set.mem_Ico, Set.mem_range] at ht ⊢
-      omega
-    · intro t1 ht1 t2 ht2 heq
-      simp only [Finset.coe_Ico, Set.mem_Ico] at ht1 ht2
-      omega
-    · intro k hk
-      simp only [Finset.coe_Ico, Finset.coe_range, Set.mem_Ico, Set.mem_range] at hk ⊢
-      exact ⟨2 * m - k, by omega, by omega⟩
-    · intro t ht
-      simp only [Finset.coe_Ico, Set.mem_Ico] at ht
-      have hval := (fejerMidScaled_piecewise (2 * m) t (by omega)).2 (by omega)
-      rw [hval]
-      have hcast : ((2 * m - t : ℕ) : ℤ) = 2 * (m : ℤ) - (t : ℤ) := Nat.cast_sub (by omega)
-      rw [hcast]
-      push_cast; ring
-  rw [hleft, hright]
-  have hsum_succ : ∑ t ∈ Finset.range (m + 1), 4 * (t : ℤ) =
-      (∑ t ∈ Finset.range m, 4 * (t : ℤ)) + 4 * (m : ℤ) := Finset.sum_range_succ _ m
-  rw [hsum_succ]
-  have h4 : ∑ t ∈ Finset.range m, 4 * (t : ℤ) = 4 * ∑ t ∈ Finset.range m, (t : ℤ) := by
-    rw [← Finset.mul_sum]
-  rw [h4]
-  calc 4 * (∑ t ∈ Finset.range m, (t : ℤ)) + 4 * (m : ℤ) + 4 * (∑ t ∈ Finset.range m, (t : ℤ))
-      = 4 * (2 * (∑ t ∈ Finset.range m, (t : ℤ))) + 4 * (m : ℤ) := by ring
-    _ = 4 * ((m : ℤ) * ((m : ℤ) - 1)) + 4 * (m : ℤ) := by rw [hgauss]
-    _ = 4 * (m : ℤ) ^ 2 := by ring
+  induction m with
+  | zero =>
+    simp [fejerMidScaled]
+  | succ m ih =>
+    rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 1 + 1 by ring]
+    rw [Finset.sum_range_succ, Finset.sum_range_succ]
+    have h_last : fejerMidScaled (2 * (m + 1)) (2 * m + 1 + 1) = 0 := by
+      unfold fejerMidScaled
+      have hneg : 0 ≤ 2 * ((2 * m + 1 + 1 : ℕ) : ℤ) - ((2 * (m + 1) : ℕ) : ℤ) := by push_cast; omega
+      rw [abs_of_nonneg hneg]; push_cast; ring
+    have h_penult : fejerMidScaled (2 * (m + 1)) (2 * m + 1) = 4 := by
+      unfold fejerMidScaled
+      have hpos : 0 ≤ 2 * ((2 * m + 1 : ℕ) : ℤ) - ((2 * (m + 1) : ℕ) : ℤ) := by push_cast; omega
+      rw [abs_of_nonneg hpos]; push_cast; ring
+    have h_shift : ∑ t ∈ Finset.range (2 * m + 1), fejerMidScaled (2 * (m + 1)) t =
+        (∑ t ∈ Finset.range (2 * m + 1), fejerMidScaled (2 * m) t) +
+        (∑ t ∈ Finset.range (2 * m + 1), if t ≤ m then (0 : ℤ) else 8) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun t ht => ?_
+      have ht_le : t ≤ 2 * m := Nat.lt_succ_iff.mp (Finset.mem_range.mp ht)
+      split_ifs with htm
+      · have h1 := (fejerMidScaled_piecewise (2 * (m + 1)) t (by omega)).1 (by omega)
+        have h2 := (fejerMidScaled_piecewise (2 * m) t (by omega)).1 (by omega)
+        rw [h1, h2]; ring
+      · have h1 := (fejerMidScaled_piecewise (2 * (m + 1)) t (by omega)).2 (by omega)
+        have h2 := (fejerMidScaled_piecewise (2 * m) t (by omega)).2 (by omega)
+        rw [h1, h2]; push_cast; ring
+    have h_tail : ∑ t ∈ Finset.range (2 * m + 1), (if t ≤ m then (0 : ℤ) else 8) = 8 * (m : ℤ) := by
+      clear ih h_last h_penult h_shift
+      induction m with
+      | zero => simp
+      | succ k ihk =>
+        rw [show 2 * (k + 1) + 1 = (2 * k + 1) + 1 + 1 by ring]
+        rw [Finset.sum_range_succ, Finset.sum_range_succ]
+        have h_ite1 : (if 2 * k + 1 + 1 ≤ k + 1 then (0 : ℤ) else 8) = 8 := if_neg (by omega)
+        have h_ite2 : (if 2 * k + 1 ≤ k + 1 then (0 : ℤ) else 8) = 8 := if_neg (by omega)
+        have h_mid : ∑ x ∈ Finset.range (2 * k + 1), (if x ≤ k + 1 then (0 : ℤ) else 8) =
+            (∑ x ∈ Finset.range (2 * k + 1), (if x ≤ k then (0 : ℤ) else 8)) - 8 := by
+          have h_split : ∀ x ∈ Finset.range (2 * k + 1),
+              (if x ≤ k + 1 then (0 : ℤ) else 8) =
+              (if x ≤ k then (0 : ℤ) else 8) - (if x = k + 1 then 8 else 0) := by
+            intro x _
+            split_ifs <;> omega
+          rw [Finset.sum_congr rfl h_split, Finset.sum_sub_distrib, Finset.sum_ite_eq']
+          simp [Finset.mem_range]
+        rw [h_ite1, h_ite2, h_mid, ihk]
+        push_cast; ring
+    rw [h_last, h_penult, h_shift, h_tail, ih]
+    push_cast; ring
 
 /-- Deterministic Sub-Lemma 5A.5 (Low-Frequency Dyadic Shell Majorant `j ≤ 6`):
     Across the `7` low-frequency dyadic shells `j ∈ {0, ..., 6}`, each Vaaler–Beurling–Selberg
