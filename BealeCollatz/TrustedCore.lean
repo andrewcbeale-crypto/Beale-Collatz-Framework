@@ -1,5 +1,5 @@
 import Mathlib.Data.Nat.Basic
-import Mathlib.Data.Real.Basic
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 namespace BealeCollatz.TrustedCore
 
