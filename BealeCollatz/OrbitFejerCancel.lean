@@ -86,15 +86,15 @@ theorem fejerMidScaled_even_block_sum (m : ℕ) :
       simp only [Finset.mem_Ico, Finset.mem_range] at ht ⊢
       omega
     · intro t1 ht1 t2 ht2 heq
-      simp only [Finset.mem_Ico] at ht1 ht2
+      dsimp at ht1 ht2
       omega
     · intro k hk
-      simp only [Finset.mem_range] at hk
+      dsimp at hk
       refine ⟨2 * m - k, ?_, by omega⟩
       simp only [Finset.mem_Ico]
       omega
     · intro t ht
-      simp only [Finset.mem_Ico] at ht
+      dsimp at ht
       have hval := (fejerMidScaled_piecewise (2 * m) t (by omega)).2 (by omega)
       rw [hval]
       have hcast : ((2 * m - t : ℕ) : ℤ) = 2 * (m : ℤ) - (t : ℤ) := Nat.cast_sub (by omega)
@@ -104,7 +104,7 @@ theorem fejerMidScaled_even_block_sum (m : ℕ) :
   have hsum_succ : ∑ t ∈ Finset.range (m + 1), 4 * (t : ℤ) =
       (∑ t ∈ Finset.range m, 4 * (t : ℤ)) + 4 * (m : ℤ) := Finset.sum_range_succ _ m
   rw [hsum_succ]
-   have hgauss : 2 * (∑ t ∈ Finset.range m, (t : ℤ)) = (m : ℤ) * ((m : ℤ) - 1) := by
+  have hgauss : 2 * (∑ t ∈ Finset.range m, (t : ℤ)) = (m : ℤ) * ((m : ℤ) - 1) := by
     induction m with
     | zero => simp
     | succ k ihk =>
