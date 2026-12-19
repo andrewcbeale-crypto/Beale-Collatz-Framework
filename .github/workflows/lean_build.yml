@@ -23,18 +23,6 @@ jobs:
           ./elan-init -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
           lake update
-      - name: Install Elan & generate lake-manifest.json
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release download -R leanprover/elan -p "*x86_64-unknown-linux-gnu.tar.gz"
-          tar -xzf elan-x86_64-unknown-linux-gnu.tar.gz
-          ./elan-init -y --default-toolchain none
-          export PATH="$HOME/.elan/bin:$PATH"
-          lake update
 
       - name: Build Lean 4 project via lean-action
         uses: leanprover/lean-action@v1
-
-
-     
