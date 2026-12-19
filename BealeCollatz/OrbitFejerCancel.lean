@@ -116,14 +116,6 @@ theorem fejerMidScaled_even_block_sum (m : ℕ) :
   rw [h4]
   linarith [hgauss]
 
-        rw [abs_of_nonpos hneg]; push_cast; ring
-      rw [h1, h2]
-      push_cast; ring
-    rw [h_last, h_penult, h_shift, ih]
-    simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    push_cast; ring
-
-
 /-- Deterministic Sub-Lemma 5A.5 (Low-Frequency Dyadic Shell Majorant `j ≤ 6`):
     Across the `7` low-frequency dyadic shells `j ∈ {0, ..., 6}`, each Vaaler–Beurling–Selberg
     majorized shell is bounded by `1 / 17`, yielding total contribution `< 412 / 1000`. -/
