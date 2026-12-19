@@ -6,9 +6,6 @@ on:
   pull_request:
     branches: [ main ]
 
-permissions:
-  contents: write
-
 jobs:
   build_and_audit:
     runs-on: ubuntu-latest
@@ -17,18 +14,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate lake-manifest.json if missing
-        run: |
-          if [ ! -f lake-manifest.json ]; then
-            curl https://lean-lang.org -sSf | sh -s -- -y --default-toolchain none
-            export PATH="$HOME/.elan/bin:$PATH"
-            lake update lean4checker
-          fi
-
       - name: Install Elan & Lean 4 toolchain
         uses: leanprover/lean-action@v1
-        with:
-          auto-commit-manifest: true
 
       - name: Build all Lean 4 targets
         run: lake build
