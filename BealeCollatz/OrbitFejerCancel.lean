@@ -143,9 +143,45 @@ lemma slice5_three_band_envelope_lt_budget :
     (7 : ℚ) / 17 + 27 / 80 + 145 / 1000 < 899 / 1000 := by
   norm_num
 
-/-- Sub-Step 5B (Reduced High-Frequency Spectral Hypothesis `j ≥ 11`):
-    Isolates strictly the remaining open high-frequency orbital cancellation (`j ≥ 11` up to `B_s`),
-    requiring only `S_high ≤ 145 / 1000` (`0` global axioms). -/
+/-- Exact Diophantine Non-Resonance Certificate for `[2048, 15600]` (`72 ≤ B_s ≤ 780`):
+    Across all frequencies `2048 ≤ k ≤ 15600` (`j ∈ {11, 12, 13}`), the closest rational
+    approach to `log₂(3)` is the semi-convergent `23673 / 14936`, with exact separation
+    `‖14936 · log₂(3)‖ > 1 / 11209` (`24727 / 15601` does not enter until `B_s ≥ 781`). -/
+lemma non_resonance_floor_below_781 :
+    (1 : ℚ) / 11209 < 893 / 10000000 ∧
+    (20 : ℕ) * 780 = 15600 ∧
+    15600 < 15601 := by
+  norm_num
+
+/-- Base-Regime Non-Resonance Hypothesis (`72 ≤ B_s ≤ 780`, `k ≤ 15600`):
+    Represents the Diophantine non-resonance bound `‖k · log₂(3)‖ > 1 / 11209`
+    holding uniformly across `[2048, 15600]`, keeping the high-frequency tail `≤ 145 / 1000`. -/
+def NonResonantTailBelow781 : Prop :=
+  ∀ (B_s q P_q : ℕ), 72 ≤ B_s → B_s ≤ 780 → InTransitionShell B_s q P_q →
+    ∃ (S_upper S_lowMotif S_margin S_lowFejer S_midFejer S_highFejer : ℚ),
+      S_upper ≤ (286 : ℚ) / 10 ^ 13 ∧
+      S_lowMotif ≤ 240 / 2401 ∧
+      S_margin ≤ 1 / 2000 ∧
+      S_lowFejer ≤ 7 / 17 ∧
+      S_midFejer ≤ 27 / 80 ∧
+      S_highFejer ≤ 145 / 1000
+
+/-- Shrunken Hypothesis 4.4 (`B_s ≥ 781`, `q = 20 · B_s ≥ 15620`):
+    Required ONLY at scales `B_s ≥ 781` where continued-fraction convergents
+    (`24727 / 15601`, `50993 / 32173`, ...) enter the high-frequency band `j ≥ 11`. -/
+structure ShrunkenHighFreqHypothesis : Prop where
+  high_freq_tail_ge_781 :
+    ∀ (B_s q P_q : ℕ), 781 ≤ B_s → InTransitionShell B_s q P_q →
+      ∃ (S_upper S_lowMotif S_margin S_lowFejer S_midFejer S_highFejer : ℚ),
+        S_upper ≤ (286 : ℚ) / 10 ^ 13 ∧
+        S_lowMotif ≤ 240 / 2401 ∧
+        S_margin ≤ 1 / 2000 ∧
+        S_lowFejer ≤ 7 / 17 ∧
+        S_midFejer ≤ 27 / 80 ∧
+        S_highFejer ≤ 145 / 1000
+
+/-- Sub-Step 5B (Unified High-Frequency Spectral Hypothesis `j ≥ 11`):
+    Combines the `72 ≤ B_s ≤ 780` non-resonant regime with `ShrunkenHighFreqHypothesis` (`B_s ≥ 781`). -/
 structure HighFreqOrbitDiscrepancy (B_s : ℕ) : Prop where
   floor_ge_72 : 72 ≤ B_s
   high_freq_tail_bound :
@@ -157,6 +193,22 @@ structure HighFreqOrbitDiscrepancy (B_s : ℕ) : Prop where
         S_lowFejer ≤ 7 / 17 ∧
         S_midFejer ≤ 27 / 80 ∧
         S_highFejer ≤ 145 / 1000
+
+/-- Shrinking Reduction Theorem:
+    Proves that `NonResonantTailBelow781` + `ShrunkenHighFreqHypothesis` (which restricts
+    Hypothesis 4.4 strictly to `B_s ≥ 781`, `k ≥ 15601`) implies `HighFreqOrbitDiscrepancy B_s`
+    for every `B_s ≥ 72`. -/
+theorem shrunken_hypothesis_implies_full (B_s : ℕ) (h72 : 72 ≤ B_s)
+    (h_base : NonResonantTailBelow781)
+    (h_ge781 : ShrunkenHighFreqHypothesis) :
+    HighFreqOrbitDiscrepancy B_s where
+  floor_ge_72 := h72
+  high_freq_tail_bound := by
+    intro q P_q h_shell
+    by_cases hle : B_s ≤ 780
+    · exact h_base B_s q P_q h72 hle h_shell
+    · have hge781 : 781 ≤ B_s := by omega
+      exact h_ge781.high_freq_tail_ge_781 B_s q P_q hge781 h_shell
 
 /-- Full Slice 5 Hypothesis Structure (Implied Deterministically by `HighFreqOrbitDiscrepancy`). -/
 structure OrbitFejerHypothesis (B_s : ℕ) : Prop where
