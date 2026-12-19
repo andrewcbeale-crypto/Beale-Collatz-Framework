@@ -1,3 +1,4 @@
+import BealeCollatz.MasterConditionalClosure
 import BealeCollatz.OrbitFejerCancel
 import BealeCollatzLemmas
 import BealeCollatz.Definitions
