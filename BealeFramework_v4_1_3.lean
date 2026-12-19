@@ -1,3 +1,4 @@
+import BealeCollatz.OrbitFejerCancel
 import BealeCollatzLemmas
 import BealeCollatz.Definitions
 import BealeCollatz.Modulo32Splitting
