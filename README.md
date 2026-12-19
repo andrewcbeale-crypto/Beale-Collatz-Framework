@@ -1,4 +1,4 @@
-[![Lean 4 Build & Axiom Check](https://github.com)](https://github.com)
+[![Lean 4 Build & Axiom Check](https://github.com/andrewcbeale-crypto/Beale-Collatz-Framework/actions/workflows/lean_build.yml/badge.svg)](https://github.com/andrewcbeale-crypto/Beale-Collatz-Framework/actions/workflows/lean_build.yml)
 
 # The Beale Framework (v4.1.3) — Conditional Collatz Reduction & Verification Suite
 
