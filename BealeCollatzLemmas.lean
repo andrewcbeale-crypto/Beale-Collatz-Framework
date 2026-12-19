@@ -9,7 +9,7 @@
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Omega
+import Mathlib.Tactic
 import Mathlib.Tactic.Linarith
 
 namespace BealeCollatz
