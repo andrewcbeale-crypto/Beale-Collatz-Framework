@@ -14,7 +14,7 @@ lemma shell_floor_integer_certs :
 theorem transition_shell_q_ge_45 (B_s q P_q : ℕ) (hBs : 72 ≤ B_s)
     (h_shell : InTransitionShell B_s q P_q) : 45 ≤ q := by
   by_contra h_lt
-  have hq : q ≤ 44 := Nat.le_of_not_le h_lt
+  have hq : q ≤ 44 := by omega
   have h_P71 : 71 ≤ P_q - 1 := by
     have := h_shell.1
     omega
