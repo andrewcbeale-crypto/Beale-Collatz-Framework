@@ -51,13 +51,13 @@ theorem fejerMidScaled_piecewise (M t : ℕ) (ht : t ≤ M) :
 
 /-- Deterministic Sub-Lemma 5A.4 (Paired Reflection Sum Identity):
     For every `t ≤ M`, the symmetric pair `t` and `M - t` satisfies
-    `fejerMidScaled M t + fejerMidScaled M (M - t) = 4 * M` when `2 * t ≤ M`. -/
+    `fejerMidScaled M t + fejerMidScaled M (M - t) = 8 * t` when `2 * t ≤ M`. -/
 theorem fejerMidScaled_pair_sum (M t : ℕ) (ht : t ≤ M) (hleft : 2 * t ≤ M) :
-    fejerMidScaled M t + fejerMidScaled M (M - t) = 4 * (M : ℤ) := by
+    fejerMidScaled M t + fejerMidScaled M (M - t) = 8 * (t : ℤ) := by
   rw [fejerMidScaled_symm M t ht]
   have hval := (fejerMidScaled_piecewise M t ht).1 hleft
   rw [hval]
-  omega
+  ring
 
 /-- Deterministic Sub-Lemma 5A.5 (Low-Frequency Dyadic Shell Majorant `j ≤ 6`):
     Across the `7` low-frequency dyadic shells `j ∈ {0, ..., 6}`, each Vaaler–Beurling–Selberg
