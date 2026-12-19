@@ -1,7 +1,5 @@
-import Mathlib.Data.Nat.Basic
-import Mathlib.Data.Rat.Defs
-import Mathlib.Data.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Tactic
+
 
 namespace BealeCollatz
 
