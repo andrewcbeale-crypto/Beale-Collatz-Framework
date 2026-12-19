@@ -70,10 +70,10 @@ theorem master_conditional_collatz_reduction
       n = 1024 * q + (2 * k + 1) → (runMod1024Sieve k).dropped = false →
       ∃ (q_h P_q : ℕ), InTransitionShell 72 q_h P_q) :
     ∀ n : ℕ, 1 ≤ n → P_converges n := by
-  intro n
+    intro n
   induction n using Nat.strong_induction_on with
   | h n ih =>
-      intro hn1
+    intro hn1
     by_cases hlt : n < 2 ^ 71
     · exact h_barina n hn1 hlt
     · have hge : 2 ^ 71 ≤ n := Nat.le_of_not_lt hlt
@@ -82,10 +82,11 @@ theorem master_conditional_collatz_reduction
         have hmn : n / 2 < n := by omega
         exact h_step_descent n hge ⟨n / 2, hm1, hmn, ih (n / 2) hmn hm1⟩
       · have hodd : n % 2 = 1 := by omega
-        have hdich := sieve_trajectory_dichotomy n hge hodd
+        obtain ⟨m, hm1, hmn⟩ | ⟨q, P_q, h_shell⟩ := sieve_trajectory_dichotomy n hge hodd
           (fun q k hq hk hd htr => h_affine n q k hge hodd hq hk hd htr)
           (fun q k hq hk hd hfl => h_survive n q k hge hodd hq hk hd hfl)
-        rcases hdich with ⟨m, hm1, hmn⟩ | ⟨q, P_q, h_shell⟩
         · exact h_step_descent n hge ⟨m, hm1, hmn, ih m hmn hm1⟩
         · exfalso
           exact no_orbit_in_transition_shell 72 q P_q h_hf h_vaaler h_shell
+
+end BealeCollatz
