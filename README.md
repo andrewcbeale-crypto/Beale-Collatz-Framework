@@ -1,3 +1,5 @@
+[![Lean 4 Build & Axiom Check](https://github.com/andrewcbeale-crypto/Beale-Collatz-Framework/actions/workflows/lean_build.yml/badge.svg)](https://github.com/andrewcbeale-crypto/Beale-Collatz-Framework/actions/workflows/lean_build.yml)
+
 The Beale Framework (v4.1.2) — Conditional Collatz Reduction & Verification Suite
 
 Author: Andrew C. Beale (Verwood, Dorset, United Kingdom)
