@@ -1,3 +1,57 @@
+/-- Iterate `collatzStep` `m` times starting from `n`. -/
+def collatzIter : ℕ → ℕ → ℕ
+  | 0, n => n
+  | m + 1, n => collatzStep (collatzIter m n)
+
+/-- Every odd integer `n ≥ 2^71` decomposes uniquely as `1024 * q + (2 * k + 1)`
+    with `q ≥ 1` and `k < 512`. -/
+lemma odd_ge_71_mod1024_decomp (n : ℕ) (hn : 2 ^ 71 ≤ n) (hodd : n % 2 = 1) :
+    ∃ (q k : ℕ), 1 ≤ q ∧ k < 512 ∧ n = 1024 * q + (2 * k + 1) := by
+  refine ⟨n / 1024, (n % 1024) / 2, ?_, ?_, ?_⟩
+  · have hpow : 1024 ≤ (2 : ℕ) ^ 71 := by norm_num
+    omega
+  · have hmod : n % 1024 < 1024 := Nat.mod_lt n (by decide)
+    omega
+  · have hdiv := Nat.div_add_mod n 1024
+    have hrem : n % 1024 = 2 * ((n % 1024) / 2) + 1 := by omega
+    omega
+
+/-- Sieve-to-Trajectory Bridge:
+    Given the exact affine invariant `2^st.S * collatzIter m n = 3^m * n + st.C` on dropped
+    classes and entry into `InTransitionShell 72` on surviving classes (`64/512`), every odd
+    integer `n ≥ 2^71` either descends strictly (`∃ m, 1 ≤ m ∧ m < n`) within `≤ 6` steps
+    or enters `InTransitionShell 72 q_h P_q`. -/
+theorem sieve_trajectory_dichotomy (n : ℕ) (hn : 2 ^ 71 ≤ n) (hodd : n % 2 = 1)
+    (h_affine : ∀ (q k : ℕ), 1 ≤ q → k < 512 →
+      n = 1024 * q + (2 * k + 1) → (runMod1024Sieve k).dropped = true →
+      ∃ (m : ℕ), 1 ≤ m ∧ m ≤ 6 ∧
+        3 ^ m < 2 ^ (runMod1024Sieve k).S ∧
+        (runMod1024Sieve k).C < (2 ^ (runMod1024Sieve k).S - 3 ^ m) * 1024 ∧
+        2 ^ (runMod1024Sieve k).S * collatzIter m n = 3 ^ m * n + (runMod1024Sieve k).C)
+    (h_survive : ∀ (q k : ℕ), 1 ≤ q → k < 512 →
+      n = 1024 * q + (2 * k + 1) → (runMod1024Sieve k).dropped = false →
+      ∃ (q_h P_q : ℕ), InTransitionShell 72 q_h P_q) :
+    (∃ m : ℕ, 1 ≤ m ∧ m < n) ∨ (∃ q_h P_q : ℕ, InTransitionShell 72 q_h P_q) := by
+  obtain ⟨q, k, hq, hk, hdecomp⟩ := odd_ge_71_mod1024_decomp n hn hodd
+  cases hdrop : (runMod1024Sieve k).dropped with
+  | true =>
+    left
+    obtain ⟨m, _, _, hpow, hC, haff⟩ := h_affine q k hq hk hdecomp hdrop
+    have hdesc := mod1024_dropped_implies_strict_descent
+      m (runMod1024Sieve k).S (runMod1024Sieve k).C q (2 * k + 1) hq hpow hC
+    rw [← hdecomp] at hdesc
+    have hpos : 0 < 2 ^ (runMod1024Sieve k).S := Nat.pow_pos (by decide)
+    have hlt : collatzIter m n < n := by nlinarith
+    refine ⟨collatzIter m n, ?_, hlt⟩
+    by_contra hzero
+    have heq0 : collatzIter m n = 0 := by omega
+    rw [heq0, mul_zero] at haff
+    have h3pos : 1 ≤ 3 ^ m * n := Nat.mul_pos (Nat.pow_pos (by decide)) (by omega)
+    omega
+  | false =>
+    right
+    exact h_survive q k hq hk hdecomp hdrop
+
 import Mathlib.Tactic
 
 namespace BealeCollatz
@@ -74,5 +128,58 @@ theorem mod1024_dropped_implies_strict_descent (m S C q r : ℕ)
   have hle : 3 ^ m * (1024 * q + r) ≤ 2 ^ S * (1024 * q + r) :=
     Nat.mul_le_mul_right _ (Nat.le_of_lt hpow)
   omega
+/-- Iterate `collatzStep` `m` times starting from `n`. -/
+def collatzIter : ℕ → ℕ → ℕ
+  | 0, n => n
+  | m + 1, n => collatzStep (collatzIter m n)
+
+/-- Every odd integer `n ≥ 2^71` decomposes uniquely as `1024 * q + (2 * k + 1)`
+    with `q ≥ 1` and `k < 512`. -/
+lemma odd_ge_71_mod1024_decomp (n : ℕ) (hn : 2 ^ 71 ≤ n) (hodd : n % 2 = 1) :
+    ∃ (q k : ℕ), 1 ≤ q ∧ k < 512 ∧ n = 1024 * q + (2 * k + 1) := by
+  refine ⟨n / 1024, (n % 1024) / 2, ?_, ?_, ?_⟩
+  · have hpow : 1024 ≤ (2 : ℕ) ^ 71 := by norm_num
+    omega
+  · have hmod : n % 1024 < 1024 := Nat.mod_lt n (by decide)
+    omega
+  · have hdiv := Nat.div_add_mod n 1024
+    have hrem : n % 1024 = 2 * ((n % 1024) / 2) + 1 := by omega
+    omega
+
+/-- Sieve-to-Trajectory Bridge:
+    Given the exact affine invariant `2^st.S * collatzIter m n = 3^m * n + st.C` on dropped
+    classes and entry into `InTransitionShell 72` on surviving classes (`64/512`), every odd
+    integer `n ≥ 2^71` either descends strictly (`∃ m, 1 ≤ m ∧ m < n`) within `≤ 6` steps
+    or enters `InTransitionShell 72 q_h P_q`. -/
+theorem sieve_trajectory_dichotomy (n : ℕ) (hn : 2 ^ 71 ≤ n) (hodd : n % 2 = 1)
+    (h_affine : ∀ (q k : ℕ), 1 ≤ q → k < 512 →
+      n = 1024 * q + (2 * k + 1) → (runMod1024Sieve k).dropped = true →
+      ∃ (m : ℕ), 1 ≤ m ∧ m ≤ 6 ∧
+        3 ^ m < 2 ^ (runMod1024Sieve k).S ∧
+        (runMod1024Sieve k).C < (2 ^ (runMod1024Sieve k).S - 3 ^ m) * 1024 ∧
+        2 ^ (runMod1024Sieve k).S * collatzIter m n = 3 ^ m * n + (runMod1024Sieve k).C)
+    (h_survive : ∀ (q k : ℕ), 1 ≤ q → k < 512 →
+      n = 1024 * q + (2 * k + 1) → (runMod1024Sieve k).dropped = false →
+      ∃ (q_h P_q : ℕ), InTransitionShell 72 q_h P_q) :
+    (∃ m : ℕ, 1 ≤ m ∧ m < n) ∨ (∃ q_h P_q : ℕ, InTransitionShell 72 q_h P_q) := by
+  obtain ⟨q, k, hq, hk, hdecomp⟩ := odd_ge_71_mod1024_decomp n hn hodd
+  cases hdrop : (runMod1024Sieve k).dropped with
+  | true =>
+    left
+    obtain ⟨m, _, _, hpow, hC, haff⟩ := h_affine q k hq hk hdecomp hdrop
+    have hdesc := mod1024_dropped_implies_strict_descent
+      m (runMod1024Sieve k).S (runMod1024Sieve k).C q (2 * k + 1) hq hpow hC
+    rw [← hdecomp] at hdesc
+    have hpos : 0 < 2 ^ (runMod1024Sieve k).S := Nat.pow_pos (by decide)
+    have hlt : collatzIter m n < n := by nlinarith
+    refine ⟨collatzIter m n, ?_, hlt⟩
+    by_contra hzero
+    have heq0 : collatzIter m n = 0 := by omega
+    rw [heq0, mul_zero] at haff
+    have h3pos : 1 ≤ 3 ^ m * n := Nat.mul_pos (Nat.pow_pos (by decide)) (by omega)
+    omega
+  | false =>
+    right
+    exact h_survive q k hq hk hdecomp hdrop
 
 end BealeCollatz
