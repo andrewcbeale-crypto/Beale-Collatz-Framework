@@ -1,6 +1,6 @@
 name = "beale-collatz"
 version = "1.0.0"
-defaultTargets = ["BealeCollatzLemmas"]
+defaultTargets = ["BealeCollatzLemmas", "BealeFramework_v4_1_3"]
 
 [[require]]
 name = "mathlib"
@@ -8,3 +8,10 @@ git = "https://github.com"
 
 [[lean_lib]]
 name = "BealeCollatzLemmas"
+
+[[lean_lib]]
+name = "BealeCollatz"
+
+[[lean_lib]]
+name = "BealeFramework_v4_1_3"
+
