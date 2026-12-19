@@ -1,28 +1,46 @@
-name: Lean 4 Build & Axiom Check
+name: Lean 4 Build & Purist Kernel Audit
 
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  workflow_dispatch:
 
 jobs:
-  build:
+  build_and_audit:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Elan & generate lake-manifest.json
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release download -R leanprover/elan -p "*x86_64-unknown-linux-gnu.tar.gz"
-          tar -xzf elan-x86_64-unknown-linux-gnu.tar.gz
-          ./elan-init -y --default-toolchain none
-          export PATH="$HOME/.elan/bin:$PATH"
-          LAKE_NO_CACHE=1 lake update || true
-
-      - name: Build Lean 4 project via lean-action
+      - name: Install Elan & Lean 4 toolchain
         uses: leanprover/lean-action@v1
+
+      - name: Build all Lean 4 targets
+        run: lake build
+
+      - name: Zero-Sorry & Custom-Axiom Source Scan
+        run: |
+          if grep -rn --include="*.lean" "\bsorry\b" BealeCollatz/ BealeCollatzLemmas.lean BealeFramework_v4_1_3.lean; then
+            echo "ERROR: 'sorry' placeholder detected!"
+            exit 1
+          fi
+          if grep -rn --include="*.lean" "^axiom " BealeCollatz/ BealeCollatzLemmas.lean BealeFramework_v4_1_3.lean; then
+            echo "ERROR: Custom 'axiom' declaration detected!"
+            exit 1
+          fi
+
+      - name: Axiom Footprint Audit
+        run: |
+          lake env lean BealeCollatz/PuristAudit.lean | tee axiom_report.txt
+          if grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" axiom_report.txt; then
+            echo "ERROR: Unverified axiom or compiler trust shortcut detected!"
+            exit 1
+          fi
+
+      - name: Independent External Kernel Replay (lean4checker)
+        run: |
+          lake exe lean4checker --fresh BealeCollatzLemmas
+          lake exe lean4checker --fresh BealeCollatz
+          lake exe lean4checker --fresh BealeFramework_v4_1_3
