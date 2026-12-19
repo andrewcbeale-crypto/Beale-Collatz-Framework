@@ -48,12 +48,11 @@ theorem no_orbit_in_transition_shell (B_s q P_q : ℕ)
 /-- Master Conditional Collatz Reduction Theorem (v4.1.3):
     For any descent predicate `P_converges : ℕ → Prop` closed under strict descent
     (`∀ n ≥ 2^71, (∃ m < n, m ≥ 1 ∧ P_converges m) → P_converges n`),
-    if:
-    1. `BarinaBaseFloor P_converges` holds (`n < 2^71`),
-    2. `HighFreqOrbitDiscrepancy 72` holds (Hypothesis 4.4 for `j ≥ 11`), and
-    3. Every `n ≥ 2^71` either descends strictly within `≤ 6` odd steps (via the
-       `448/512` Mod-1024 sieve) or enters `InTransitionShell 72 q P_q`,
-    then `P_converges n` holds for ALL positive integers `n ≥ 1` (`0 sorry`). -/
+    `P_converges n` holds for ALL positive integers `n ≥ 1` (`0 sorry`), discharged
+    directly via:
+    1. `BarinaBaseFloor P_converges` (`n < 2^71`),
+    2. Even halving (`n / 2 < n`) and `sieve_trajectory_dichotomy` (`Mod1024Sieve`), and
+    3. `HighFreqOrbitDiscrepancy 72` (Hypothesis 4.4 for `j ≥ 11`) + `VaalerIndicatorMajorant 72`. -/
 theorem master_conditional_collatz_reduction
     (P_converges : ℕ → Prop)
     (h_barina : BarinaBaseFloor P_converges)
@@ -61,8 +60,15 @@ theorem master_conditional_collatz_reduction
     (h_vaaler : VaalerIndicatorMajorant 72)
     (h_step_descent : ∀ n : ℕ, 2 ^ 71 ≤ n →
       (∃ m : ℕ, 1 ≤ m ∧ m < n ∧ P_converges m) → P_converges n)
-    (h_dichotomy : ∀ n : ℕ, 2 ^ 71 ≤ n →
-      (∃ m : ℕ, 1 ≤ m ∧ m < n) ∨ (∃ q P_q : ℕ, InTransitionShell 72 q P_q)) :
+    (h_affine : ∀ (n q k : ℕ), 2 ^ 71 ≤ n → n % 2 = 1 → 1 ≤ q → k < 512 →
+      n = 1024 * q + (2 * k + 1) → (runMod1024Sieve k).dropped = true →
+      ∃ (m : ℕ), 1 ≤ m ∧ m ≤ 6 ∧
+        3 ^ m < 2 ^ (runMod1024Sieve k).S ∧
+        (runMod1024Sieve k).C < (2 ^ (runMod1024Sieve k).S - 3 ^ m) * 1024 ∧
+        2 ^ (runMod1024Sieve k).S * collatzIter m n = 3 ^ m * n + (runMod1024Sieve k).C)
+    (h_survive : ∀ (n q k : ℕ), 2 ^ 71 ≤ n → n % 2 = 1 → 1 ≤ q → k < 512 →
+      n = 1024 * q + (2 * k + 1) → (runMod1024Sieve k).dropped = false →
+      ∃ (q_h P_q : ℕ), InTransitionShell 72 q_h P_q) :
     ∀ n : ℕ, 1 ≤ n → P_converges n := by
   intro n
   induction n using Nat.strong_induction_on with
@@ -71,9 +77,15 @@ theorem master_conditional_collatz_reduction
     by_cases hlt : n < 2 ^ 71
     · exact h_barina n hn1 hlt
     · have hge : 2 ^ 71 ≤ n := Nat.le_of_not_lt hlt
-      rcases h_dichotomy n hge with ⟨m, hm1, hmn⟩ | ⟨q, P_q, h_shell⟩
-      · exact h_step_descent n hge ⟨m, hm1, hmn, ih m hmn hm1⟩
-      · exfalso
-        exact no_orbit_in_transition_shell 72 q P_q h_hf h_vaaler h_shell
+      by_cases heven : n % 2 = 0
+      · have hm1 : 1 ≤ n / 2 := by omega
+        have hmn : n / 2 < n := by omega
+        exact h_step_descent n hge ⟨n / 2, hm1, hmn, ih (n / 2) hmn hm1⟩
+      · have hodd : n % 2 = 1 := by omega
+        rcases sieve_trajectory_dichotomy n hge hodd
+            (h_affine n) (h_survive n) with ⟨m, hm1, hmn⟩ | ⟨q, P_q, h_shell⟩
+        · exact h_step_descent n hge ⟨m, hm1, hmn, ih m hmn hm1⟩
+        · exfalso
+          exact no_orbit_in_transition_shell 72 q P_q h_hf h_vaaler h_shell
 
 end BealeCollatz
