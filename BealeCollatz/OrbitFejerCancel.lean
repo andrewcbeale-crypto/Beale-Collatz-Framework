@@ -58,11 +58,22 @@ theorem fejerMidScaled_pair_sum (M t : ℕ) (ht : t ≤ M) (hleft : 2 * t ≤ M)
   have hval := (fejerMidScaled_piecewise M t ht).1 hleft
   rw [hval]
   ring
+
 /-- Deterministic Sub-Lemma 5A.4b (Exact Full-Block Discrete Fejér Mass `M = 2 * m`):
     Summing `fejerMidScaled (2 * m) t` across `t ∈ {0, ..., 2 * m}` equals `4 * m^2 = M^2`,
     establishing exact unit L¹ normalization of `fejerMidScaled M t / M`. -/
 theorem fejerMidScaled_even_block_sum (m : ℕ) :
     ∑ t ∈ Finset.range (2 * m + 1), fejerMidScaled (2 * m) t = 4 * (m : ℤ) ^ 2 := by
+  have hgauss : 2 * (∑ t ∈ Finset.range m, (t : ℤ)) = (m : ℤ) * ((m : ℤ) - 1) := by
+    induction m with
+    | zero => simp
+    | succ k ihk =>
+      rw [Finset.sum_range_succ]
+      push_cast
+      calc 2 * ((∑ x ∈ Finset.range k, (x : ℤ)) + (k : ℤ))
+          = 2 * (∑ x ∈ Finset.range k, (x : ℤ)) + 2 * (k : ℤ) := by ring
+        _ = (k : ℤ) * ((k : ℤ) - 1) + 2 * (k : ℤ) := by rw [ihk]
+        _ = ((k : ℤ) + 1) * ((k : ℤ) + 1 - 1) := by ring
   have hsplit : Finset.range (2 * m + 1) =
       Finset.range (m + 1) ∪ Finset.Ico (m + 1) (2 * m + 1) := by
     ext x
@@ -104,16 +115,6 @@ theorem fejerMidScaled_even_block_sum (m : ℕ) :
   have hsum_succ : ∑ t ∈ Finset.range (m + 1), 4 * (t : ℤ) =
       (∑ t ∈ Finset.range m, 4 * (t : ℤ)) + 4 * (m : ℤ) := Finset.sum_range_succ _ m
   rw [hsum_succ]
-  have hgauss : 2 * (∑ t ∈ Finset.range m, (t : ℤ)) = (m : ℤ) * ((m : ℤ) - 1) := by
-    induction m with
-    | zero => simp
-    | succ k ihk =>
-      rw [Finset.sum_range_succ]
-      push_cast
-      calc 2 * ((∑ x ∈ Finset.range k, (x : ℤ)) + (k : ℤ))
-          = 2 * (∑ x ∈ Finset.range k, (x : ℤ)) + 2 * (k : ℤ) := by ring
-        _ = (k : ℤ) * ((k : ℤ) - 1) + 2 * (k : ℤ) := by rw [ihk]
-        _ = ((k : ℤ) + 1) * ((k : ℤ) + 1 - 1) := by ring
   have h4 : ∑ t ∈ Finset.range m, 4 * (t : ℤ) = 4 * ∑ t ∈ Finset.range m, (t : ℤ) := by
     rw [← Finset.mul_sum]
   rw [h4]
