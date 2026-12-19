@@ -104,17 +104,23 @@ theorem fejerMidScaled_even_block_sum (m : ℕ) :
   have hsum_succ : ∑ t ∈ Finset.range (m + 1), 4 * (t : ℤ) =
       (∑ t ∈ Finset.range m, 4 * (t : ℤ)) + 4 * (m : ℤ) := Finset.sum_range_succ _ m
   rw [hsum_succ]
-  have hgauss : 2 * (∑ t ∈ Finset.range m, (t : ℤ)) = (m : ℤ) * ((m : ℤ) - 1) := by
+   have hgauss : 2 * (∑ t ∈ Finset.range m, (t : ℤ)) = (m : ℤ) * ((m : ℤ) - 1) := by
     induction m with
     | zero => simp
     | succ k ihk =>
       rw [Finset.sum_range_succ]
       push_cast
-      linarith
+      calc 2 * ((∑ x ∈ Finset.range k, (x : ℤ)) + (k : ℤ))
+          = 2 * (∑ x ∈ Finset.range k, (x : ℤ)) + 2 * (k : ℤ) := by ring
+        _ = (k : ℤ) * ((k : ℤ) - 1) + 2 * (k : ℤ) := by rw [ihk]
+        _ = ((k : ℤ) + 1) * ((k : ℤ) + 1 - 1) := by ring
   have h4 : ∑ t ∈ Finset.range m, 4 * (t : ℤ) = 4 * ∑ t ∈ Finset.range m, (t : ℤ) := by
     rw [← Finset.mul_sum]
   rw [h4]
-  linarith [hgauss]
+  calc 4 * (∑ t ∈ Finset.range m, (t : ℤ)) + 4 * (m : ℤ) + 4 * (∑ t ∈ Finset.range m, (t : ℤ))
+      = 4 * (2 * (∑ t ∈ Finset.range m, (t : ℤ))) + 4 * (m : ℤ) := by ring
+    _ = 4 * ((m : ℤ) * ((m : ℤ) - 1)) + 4 * (m : ℤ) := by rw [hgauss]
+    _ = 4 * (m : ℤ) ^ 2 := by ring
 
 /-- Deterministic Sub-Lemma 5A.5 (Low-Frequency Dyadic Shell Majorant `j ≤ 6`):
     Across the `7` low-frequency dyadic shells `j ∈ {0, ..., 6}`, each Vaaler–Beurling–Selberg
