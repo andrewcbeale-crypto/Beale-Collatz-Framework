@@ -82,8 +82,10 @@ theorem master_conditional_collatz_reduction
         have hmn : n / 2 < n := by omega
         exact h_step_descent n hge ⟨n / 2, hm1, hmn, ih (n / 2) hmn hm1⟩
       · have hodd : n % 2 = 1 := by omega
-        rcases sieve_trajectory_dichotomy n hge hodd
-            (h_affine n) (h_survive n) with ⟨m, hm1, hmn⟩ | ⟨q, P_q, h_shell⟩
+         rcases sieve_trajectory_dichotomy n hge hodd
+            (fun q k hq hk hd htr => h_affine n q k hge hodd hq hk hd htr)
+            (fun q k hq hk hd hfl => h_survive n q k hge hodd hq hk hd hfl) with ⟨m, hm1, hmn⟩ | ⟨q, P_q, h_shell⟩
+     
         · exact h_step_descent n hge ⟨m, hm1, hmn, ih m hmn hm1⟩
         · exfalso
           exact no_orbit_in_transition_shell 72 q P_q h_hf h_vaaler h_shell
