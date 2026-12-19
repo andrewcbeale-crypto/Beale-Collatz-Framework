@@ -451,7 +451,7 @@ theorem mod64_audited_funnel_15_and_7 (u w : ℕ) :
      let x3_7b := (3 * ((9 * x0_7b + 5) / 4) + 1) / 4
      let x4_7b := (3 * x3_7b + 1) / 4
      x4_7b = 324 * w + 253 ∧ x4_7b % 16 = 13 ∧ (3 * x4_7b + 1) / 8 < x0_7b) := by
-  dsimp
+   dsimp
   have h15a : (27 * (128 * u + 15) + 19) / 8 = 432 * u + 53 := by omega
   have h15b1 : (27 * (256 * w + 79) + 19) / 8 = 864 * w + 269 := by omega
   have h15b2 : (3 * (864 * w + 269) + 1) / 8 = 324 * w + 101 := by omega
@@ -464,6 +464,7 @@ theorem mod64_audited_funnel_15_and_7 (u w : ℕ) :
   have h7b2 : (3 * (576 * w + 449) + 1) / 4 = 432 * w + 337 := by omega
   have h7b3 : (3 * (432 * w + 337) + 1) / 4 = 324 * w + 253 := by omega
   rw [h15a, h15b1, h15b2, h15c1, h15c2, h7a1, h7a2, h7a3, h7b1, h7b2, h7b3]
+  clear h15a h15b1 h15b2 h15c1 h15c2 h7a1 h7a2 h7a3 h7b1 h7b2 h7b3
   refine ⟨⟨rfl, by omega, (Nat.div_lt_iff_lt_mul (by decide)).mpr (by omega)⟩,
           ⟨rfl, by omega, (Nat.div_lt_iff_lt_mul (by decide)).mpr (by omega)⟩,
           ⟨rfl, by omega⟩,
@@ -471,5 +472,4 @@ theorem mod64_audited_funnel_15_and_7 (u w : ℕ) :
           ⟨rfl, by omega, (Nat.div_lt_iff_lt_mul (by decide)).mpr (by omega)⟩⟩
 
 end BealeCollatz
-
 
