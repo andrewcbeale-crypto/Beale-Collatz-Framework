@@ -1,6 +1,5 @@
 import BealeCollatz.Definitions
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Omega
+import Mathlib.Tactic
 
 namespace BealeCollatz
 
