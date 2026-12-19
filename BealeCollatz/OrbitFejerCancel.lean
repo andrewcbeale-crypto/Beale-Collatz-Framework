@@ -91,26 +91,32 @@ theorem fejerMidScaled_even_block_sum (m : ℕ) :
       · have h1 := (fejerMidScaled_piecewise (2 * (m + 1)) t (by omega)).2 (by omega)
         have h2 := (fejerMidScaled_piecewise (2 * m) t (by omega)).2 (by omega)
         rw [h1, h2]; push_cast; ring
-    have h_tail : ∑ t ∈ Finset.range (2 * m + 1), (if t ≤ m then (0 : ℤ) else 8) = 8 * (m : ℤ) := by
+       have h_tail : ∑ t ∈ Finset.range (2 * m + 1), (if t ≤ m then (0 : ℤ) else 8) = 8 * (m : ℤ) := by
       clear ih h_last h_penult h_shift
       induction m with
       | zero => simp
       | succ k ihk =>
-        rw [show 2 * (k + 1) + 1 = (2 * k + 1) + 1 + 1 by ring]
-        rw [Finset.sum_range_succ, Finset.sum_range_succ]
-        have h_ite1 : (if 2 * k + 1 + 1 ≤ k + 1 then (0 : ℤ) else 8) = 8 := if_neg (by omega)
-        have h_ite2 : (if 2 * k + 1 ≤ k + 1 then (0 : ℤ) else 8) = 8 := if_neg (by omega)
-        have h_mid : ∑ x ∈ Finset.range (2 * k + 1), (if x ≤ k + 1 then (0 : ℤ) else 8) =
-            (∑ x ∈ Finset.range (2 * k + 1), (if x ≤ k then (0 : ℤ) else 8)) - 8 := by
-          have h_split : ∀ x ∈ Finset.range (2 * k + 1),
-              (if x ≤ k + 1 then (0 : ℤ) else 8) =
-              (if x ≤ k then (0 : ℤ) else 8) - (if x = k + 1 then 8 else 0) := by
-            intro x _
-            split_ifs <;> omega
-          rw [Finset.sum_congr rfl h_split, Finset.sum_sub_distrib, Finset.sum_ite_eq']
-          simp [Finset.mem_range]
-        rw [h_ite1, h_ite2, h_mid, ihk]
-        push_cast; ring
+        cases k with
+        | zero => simp [Finset.sum_range_succ]
+        | succ k =>
+          rw [show 2 * (k + 1 + 1) + 1 = (2 * (k + 1) + 1) + 1 + 1 by ring]
+          rw [Finset.sum_range_succ, Finset.sum_range_succ]
+          have h_ite1 : (if 2 * (k + 1) + 1 + 1 ≤ k + 1 + 1 then (0 : ℤ) else 8) = 8 := if_neg (by omega)
+          have h_ite2 : (if 2 * (k + 1) + 1 ≤ k + 1 + 1 then (0 : ℤ) else 8) = 8 := if_neg (by omega)
+          have h_mid : ∑ x ∈ Finset.range (2 * (k + 1) + 1), (if x ≤ k + 1 + 1 then (0 : ℤ) else 8) =
+              (∑ x ∈ Finset.range (2 * (k + 1) + 1), (if x ≤ k + 1 then (0 : ℤ) else 8)) - 8 := by
+            have h_split : ∀ x ∈ Finset.range (2 * (k + 1) + 1),
+                (if x ≤ k + 1 + 1 then (0 : ℤ) else 8) =
+                (if x ≤ k + 1 then (0 : ℤ) else 8) - (if x = k + 1 + 1 then 8 else 0) := by
+              intro x hx
+              simp only [Finset.mem_range] at hx
+              split_ifs <;> omega
+            rw [Finset.sum_congr rfl h_split, Finset.sum_sub_distrib, Finset.sum_ite_eq']
+            simp only [Finset.mem_range]
+            rw [if_pos (by omega)]
+          rw [h_ite1, h_ite2, h_mid, ihk]
+          push_cast; ring
+
     rw [h_last, h_penult, h_shift, h_tail, ih]
     push_cast; ring
 
