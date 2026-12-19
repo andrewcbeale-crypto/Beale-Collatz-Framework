@@ -450,8 +450,10 @@ theorem mod64_audited_funnel_15_and_7 (u w : ℕ) :
      x4_7b = 324 * w + 253 ∧ x4_7b % 16 = 13 ∧ (3 * x4_7b + 1) / 8 < x0_7b) := by
   dsimp
   have h15a : (27 * (128 * u + 15) + 19) / 8 = 432 * u + 53 := by omega
+  have h15a2 : (3 * (432 * u + 53) + 1) / 32 = 40 * u + 5 := by omega
   have h15b1 : (27 * (256 * w + 79) + 19) / 8 = 864 * w + 269 := by omega
   have h15b2 : (3 * (864 * w + 269) + 1) / 8 = 324 * w + 101 := by omega
+  have h15b3 : (3 * (324 * w + 101) + 1) / 16 = 60 * w + 19 := by omega
   have h15c1 : (27 * (256 * w + 207) + 19) / 8 = 864 * w + 701 := by omega
   have h15c2 : (3 * (864 * w + 701) + 1) / 8 = 324 * w + 263 := by omega
   have h7a1 : (9 * (128 * u + 7) + 5) / 4 = 288 * u + 17 := by omega
@@ -460,7 +462,10 @@ theorem mod64_audited_funnel_15_and_7 (u w : ℕ) :
   have h7b1 : (9 * (256 * w + 199) + 5) / 4 = 576 * w + 449 := by omega
   have h7b2 : (3 * (576 * w + 449) + 1) / 4 = 432 * w + 337 := by omega
   have h7b3 : (3 * (432 * w + 337) + 1) / 4 = 324 * w + 253 := by omega
-  rw [h15a, h15b1, h15b2, h15c1, h15c2, h7a1, h7a2, h7a3, h7b1, h7b2, h7b3]
+  have h7b4 : (3 * (324 * w + 253) + 1) / 8 = 121 * w + 95 := by omega
+  rw [h15a, h15a2, h15b1, h15b2, h15b3, h15c1, h15c2, h7a1, h7a2, h7a3, h7b1, h7b2, h7b3, h7b4]
   omega
+
+end BealeCollatz
 
 end BealeCollatz
