@@ -49,9 +49,10 @@ def runMod1024Sieve (k : ℕ) : SieveState :=
     Across all `512` odd residue classes modulo `1024`:
     - Exactly `448` (`87.50%`) drop strictly below `x_0` within `≤ 6` accelerated odd steps.
     - Exactly `64` (`12.50%`) survive into the transition-shell analysis. -/
+set_option maxRecDepth 200000 in
 theorem mod1024_six_step_sieve_counts :
-    ((Finset.range 512).filter (fun k => (runMod1024Sieve k).dropped)).card = 448 ∧
-    ((Finset.range 512).filter (fun k => !(runMod1024Sieve k).dropped)).card = 64 := by
+    ((List.range 512).filter (fun k => (runMod1024Sieve k).dropped)).length = 448 ∧
+    ((List.range 512).filter (fun k => !(runMod1024Sieve k).dropped)).length = 64 := by
   decide
 
 /-- Algebraic Descent Soundness Theorem:
