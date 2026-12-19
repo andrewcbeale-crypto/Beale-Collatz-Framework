@@ -58,6 +58,51 @@ theorem fejerMidScaled_pair_sum (M t : ℕ) (ht : t ≤ M) (hleft : 2 * t ≤ M)
   have hval := (fejerMidScaled_piecewise M t ht).1 hleft
   rw [hval]
   ring
+/-- Deterministic Sub-Lemma 5A.4b (Exact Full-Block Discrete Fejér Mass `M = 2 * m`):
+    Summing `fejerMidScaled (2 * m) t` across `t ∈ {0, ..., 2 * m}` equals `4 * m^2 = M^2`,
+    establishing exact unit L¹ normalization of `fejerMidScaled M t / M`. -/
+theorem fejerMidScaled_even_block_sum (m : ℕ) :
+    ∑ t ∈ Finset.range (2 * m + 1), fejerMidScaled (2 * m) t = 4 * (m : ℤ) ^ 2 := by
+  induction m with
+  | zero =>
+    simp [fejerMidScaled]
+  | succ m ih =>
+    have hsplit : Finset.range (2 * (m + 1) + 1) =
+        insert (2 * m + 2) (insert (2 * m + 1) (Finset.range (2 * m + 1))) := by
+      rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 1 + 1 by ring]
+      rw [Finset.range_succ, Finset.range_succ]
+    rw [hsplit, Finset.sum_insert (by simp), Finset.sum_insert (by simp)]
+    have h_last : fejerMidScaled (2 * (m + 1)) (2 * m + 2) = 0 := by
+      unfold fejerMidScaled
+      have : 2 * ((2 * m + 2 : ℕ) : ℤ) - ((2 * (m + 1) : ℕ) : ℤ) = 2 * (m : ℤ) + 2 := by push_cast; ring
+      rw [this, abs_of_nonneg (by omega)]
+      push_cast; ring
+    have h_penult : fejerMidScaled (2 * (m + 1)) (2 * m + 1) = 4 := by
+      unfold fejerMidScaled
+      have : 2 * ((2 * m + 1 : ℕ) : ℤ) - ((2 * (m + 1) : ℕ) : ℤ) = 2 * (m : ℤ) := by push_cast; ring
+      rw [this, abs_of_nonneg (by omega)]
+      push_cast; ring
+    have h_shift : ∑ t ∈ Finset.range (2 * m + 1), fejerMidScaled (2 * (m + 1)) t =
+        (∑ t ∈ Finset.range (2 * m + 1), fejerMidScaled (2 * m) t) +
+        ∑ _t ∈ Finset.range (2 * m + 1), (4 : ℤ) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun t ht => ?_
+      have ht_le : t ≤ 2 * m := Nat.lt_succ_iff.mp (Finset.mem_range.mp ht)
+      unfold fejerMidScaled
+      have h1 : |(2 * (t : ℤ) - ((2 * (m + 1) : ℕ) : ℤ))| =
+          (2 * (m : ℤ) + 2) - 2 * (t : ℤ) := by
+        have hneg : 2 * (t : ℤ) - ((2 * (m + 1) : ℕ) : ℤ) ≤ 0 := by push_cast; omega
+        rw [abs_of_nonpos hneg]; push_cast; ring
+      have h2 : |(2 * (t : ℤ) - ((2 * m : ℕ) : ℤ))| =
+          2 * (m : ℤ) - 2 * (t : ℤ) := by
+        have hneg : 2 * (t : ℤ) - ((2 * m : ℕ) : ℤ) ≤ 0 := by push_cast; omega
+        rw [abs_of_nonpos hneg]; push_cast; ring
+      rw [h1, h2]
+      push_cast; ring
+    rw [h_last, h_penult, h_shift, ih]
+    simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    push_cast; ring
+
 
 /-- Deterministic Sub-Lemma 5A.5 (Low-Frequency Dyadic Shell Majorant `j ≤ 6`):
     Across the `7` low-frequency dyadic shells `j ∈ {0, ..., 6}`, each Vaaler–Beurling–Selberg
