@@ -94,15 +94,16 @@ theorem fejerMidScaled_even_block_sum (m : ℕ) :
       ∑ k ∈ Finset.range m, 4 * (k : ℤ) := by
     refine Finset.sum_nbij (fun t => 2 * m - t) ?_ ?_ ?_ ?_
     · intro t ht
-      simp only [Finset.mem_Ico, Finset.mem_range] at ht ⊢
+      simp only [Finset.coe_Ico, Finset.coe_range, Set.mem_Ico, Set.mem_range] at ht ⊢
       omega
     · intro t1 ht1 t2 ht2 heq
+      simp only [Finset.coe_Ico, Set.mem_Ico] at ht1 ht2
       omega
     · intro k hk
-      refine ⟨2 * m - k, ?_, by omega⟩
-      simp only [Finset.mem_Ico]
-      omega
+      simp only [Finset.coe_Ico, Finset.coe_range, Set.mem_Ico, Set.mem_range] at hk ⊢
+      exact ⟨2 * m - k, by omega, by omega⟩
     · intro t ht
+      simp only [Finset.coe_Ico, Set.mem_Ico] at ht
       have hval := (fejerMidScaled_piecewise (2 * m) t (by omega)).2 (by omega)
       rw [hval]
       have hcast : ((2 * m - t : ℕ) : ℤ) = 2 * (m : ℤ) - (t : ℤ) := Nat.cast_sub (by omega)
