@@ -2,10 +2,6 @@ import Mathlib.Tactic
 
 namespace BealeCollatz
 
-/-- 1. Base Collatz odd-step map (2-adic valuation division). -/
-def collatzStep (n : ℕ) : ℕ :=
-  let m := 3 * n + 1
-  m / (2 ^ padicValNat 2 m)
 
 /-- 2. Exact integer floor bound `2^71 < 3^45` at entry floor `B_s = 72`. -/
 theorem entry_floor_72_bound : (2 : ℕ) ^ 71 < 3 ^ 45 := by
