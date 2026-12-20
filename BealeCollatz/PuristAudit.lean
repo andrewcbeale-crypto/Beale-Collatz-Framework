@@ -13,3 +13,7 @@ open BealeCollatz.TrustedCore
 #print axioms BealeCollatz.Door4Closure.mod24_two_step_both_branches
 #print axioms BealeCollatz.Door4Closure.sibling_branch_contraction
 #print axioms BealeCollatz.Door4Closure.purist_fejer_to_zero_survivors
+#print axioms BealeCollatz.ShellMeasureBridge.rawSurvivorCount_le_abs_budget
+#print axioms BealeCollatz.ShellMeasureBridge.rawSurvivorCount_eq_zero_of_budget_lt_one
+#print axioms BealeCollatz.ShellMeasureBridge.rawSurvivorCount_eq_zero_of_four_slice_bounds
+#print axioms BealeCollatz.ShellMeasureBridge.rawSurvivorCount_le_weight_sum
