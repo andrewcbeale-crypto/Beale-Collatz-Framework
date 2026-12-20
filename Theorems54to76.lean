@@ -423,3 +423,70 @@ theorem theorem_74_exact_single_block_climb (r n k : ℕ) (hk : k ≤ n) :
 #print axioms theorem_74_exact_single_block_climb
 
 end BealeCollatz.Theorems54to74
+
+/-- **Beale Theorem 75 (Maximal Climb-Block Burnout & Forced Exit Divisibility)**:
+    When a maximal block of `n` trailing `1`-bits (`x_0 = (2u + 1) * 2^n - 1`, i.e., `r = 2u` even)
+    completes `n` upward steps to reach `peak = 3^n * (2u + 1) - 1`, the next `3 * peak + 1`
+    is strictly divisible by `4` (`v_2 ≥ 2`), terminating the upward climb run. -/
+theorem theorem_75_climb_burnout_even_exit (u n : ℕ) :
+    4 ∣ 3 * climbIter ((2 * u + 1) * 2 ^ n - 1) n + 1 := by
+  have hpeak := theorem_74_exact_single_block_climb (2 * u) n n (le_refl n)
+  simp only [Nat.sub_self, pow_zero, mul_one] at hpeak
+  rw [hpeak]
+  have hpos : 1 ≤ 3 ^ n * (2 * u + 1) := by
+    have : 1 ≤ 3 ^ n := Nat.one_le_pow n 3 (by decide)
+    omega
+  refine ⟨3 ^ n * u + (3 ^ n - 1) / 2, ?_⟩
+  have hodd3 : 3 ^ n % 2 = 1 := by
+    induction n with
+    | zero => decide
+    | succ k ih =>
+      rw [pow_succ]
+      omega
+  zify [hpos]
+  omega
+
+/-- **Beale Theorem 76 (Climb-Plus-Exit Contraction Criterion)**:
+    For a maximal `n`-bit climb block followed by an exit step with valuation `p_exit ≥ 2`,
+    if `3^{n+1} < 2^{n + p_exit}` and the starting value `x_0` exceeds the `+1` margin,
+    the combined `(n + 1)`-step block contracts strictly below `x_0`. -/
+theorem theorem_76_climb_plus_exit_contraction (n p_exit x_0 C_block I_next : ℕ)
+    (h_traj : 2 ^ (n + p_exit) * I_next = 3 ^ (n + 1) * x_0 + C_block)
+    (h_pow : 3 ^ (n + 1) < 2 ^ (n + p_exit))
+    (h_margin : C_block < (2 ^ (n + p_exit) - 3 ^ (n + 1)) * x_0) :
+    I_next < x_0 := by
+  have hsub : (2 ^ (n + p_exit) - 3 ^ (n + 1)) * x_0 =
+      2 ^ (n + p_exit) * x_0 - 3 ^ (n + 1) * x_0 :=
+    Nat.sub_mul (2 ^ (n + p_exit)) (3 ^ (n + 1)) x_0
+  have hle : 3 ^ (n + 1) * x_0 ≤ 2 ^ (n + p_exit) * x_0 :=
+    Nat.mul_le_mul_right x_0 (Nat.le_of_lt h_pow)
+  have hpos : 0 < 2 ^ (n + p_exit) := Nat.pow_pos (by decide)
+  nlinarith
+
+/-- **Beale Theorem 77 (Post-Burnout Exact Exit Identity)**:
+    When a maximal `n`-bit climb block `x_0 = (2u + 1) * 2^n - 1` reaches its peak
+    `peak = climbIter x_0 n = 3^n * (2u + 1) - 1` and exits via `p_exit` halvings
+    (`2^{p_exit} ∣ 3 * peak + 1`), the resulting exit iterate `I_exit = stepWith peak p_exit`
+    obeys the exact carry-ripple equation:
+    `2^{p_exit} * I_exit + 2 = 3^{n + 1} * (2u + 1)`. -/
+theorem theorem_77_post_burnout_exit_residue (u n p_exit : ℕ)
+    (hdiv : 2 ^ p_exit ∣ 3 * climbIter ((2 * u + 1) * 2 ^ n - 1) n + 1) :
+    2 ^ p_exit * stepWith (climbIter ((2 * u + 1) * 2 ^ n - 1) n) p_exit + 2 =
+      3 ^ (n + 1) * (2 * u + 1) := by
+  have hpeak := theorem_74_exact_single_block_climb (2 * u) n n (le_refl n)
+  simp only [Nat.sub_self, pow_zero, mul_one] at hpeak
+  have hpos : 1 ≤ 3 ^ n * (2 * u + 1) := by
+    have : 1 ≤ 3 ^ n := Nat.one_le_pow n 3 (by decide)
+    omega
+  have hmul : 2 ^ p_exit * stepWith (climbIter ((2 * u + 1) * 2 ^ n - 1) n) p_exit =
+      3 * climbIter ((2 * u + 1) * 2 ^ n - 1) n + 1 :=
+    Nat.mul_div_cancel' hdiv
+  rw [hmul, hpeak]
+  zify [hpos]
+  rw [pow_succ']
+  ring
+
+#print axioms theorem_75_climb_burnout_even_exit
+#print axioms theorem_76_climb_plus_exit_contraction
+#print axioms theorem_77_post_burnout_exit_residue
+
