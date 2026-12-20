@@ -609,3 +609,43 @@ theorem door12_scar_drift_bound (E_band : ℝ) (surviving_cols B_s : ℕ)
     _ ≤ ((2 : ℝ) / 100000) * ((9791 : ℝ) / 10000) ^ B_s :=
         mul_le_mul_of_nonneg_right h_pref h_pow_nonneg
 
+/-- 21. Item C (Part 1) — Inductive Sheaf-Tree Sibling Contraction Across `m` Levels:
+    If a wave amplitude sequence `A : ℕ → ℝ` starts with `0 ≤ A 0` and contracts by
+    at most `(1 - 2 * kappa0)` at each of `m` active branching levels (`0 < kappa0 ≤ 1/2`),
+    then `A m ≤ A 0 * (1 - 2 * kappa0) ^ m`. -/
+theorem sheaf_tree_inductive_contraction (A : ℕ → ℝ) (kappa0 : ℝ) (m : ℕ)
+    (h_pos : 0 < kappa0) (h_half : kappa0 ≤ 1 / 2)
+    (h_nonneg : ∀ k, 0 ≤ A k)
+    (h_step : ∀ k < m, A (k + 1) ≤ A k * (1 - 2 * kappa0)) :
+    A m ≤ A 0 * (1 - 2 * kappa0) ^ m := by
+  have h_factor_nonneg : 0 ≤ 1 - 2 * kappa0 := by linarith
+  induction m with
+  | zero =>
+    simp
+  | succ n ih =>
+    have h_ih : A n ≤ A 0 * (1 - 2 * kappa0) ^ n :=
+      ih (fun k hk => h_step k (Nat.lt_succ_of_lt hk))
+    have h_last : A (n + 1) ≤ A n * (1 - 2 * kappa0) :=
+      h_step n (Nat.lt_succ_self n)
+    calc
+      A (n + 1) ≤ A n * (1 - 2 * kappa0) := h_last
+      _ ≤ (A 0 * (1 - 2 * kappa0) ^ n) * (1 - 2 * kappa0) :=
+          mul_le_mul_of_nonneg_right h_ih h_factor_nonneg
+      _ = A 0 * (1 - 2 * kappa0) ^ (n + 1) := by
+          rw [pow_succ, mul_assoc]
+
+/-- 22. Item C (Part 2) — Non-Zero Ripple Band Instantiation (`h_door3_low` & `h_door4_high`):
+    Couples the `m`-level Sheaf-Tree contraction bound `(1 - 2 * kappa0) ^ m ≤ (9962 / 10000) ^ B_s`
+    with the Modulo-2^19 band prefactor `c_band` (`2/100000` for slow ripples `E_low`,
+    `10/100000` for fast ripples `E_high`) to instantiate `h_door3_low` and `h_door4_high`. -/
+theorem nonzero_ripple_band_bound (E_band c_band kappa0 : ℝ) (m B_s : ℕ)
+    (hc_nonneg : 0 ≤ c_band)
+    (h_pos : 0 < kappa0) (h_half : kappa0 ≤ 1 / 2)
+    (h_tree_decay : E_band ≤ c_band * (1 - 2 * kappa0) ^ m)
+    (h_rate : (1 - 2 * kappa0) ^ m ≤ ((9962 : ℝ) / 10000) ^ B_s) :
+    E_band ≤ c_band * ((9962 : ℝ) / 10000) ^ B_s := by
+  calc
+    E_band ≤ c_band * (1 - 2 * kappa0) ^ m := h_tree_decay
+    _ ≤ c_band * ((9962 : ℝ) / 10000) ^ B_s :=
+        mul_le_mul_of_nonneg_left h_rate hc_nonneg
+
