@@ -2,11 +2,10 @@ cff-version: 1.2.0
 message: "If you use or reference this formalization or framework, please cite it as below."
 title: "The Beale Framework (v4.2.0): Machine-Checked Conditional Collatz Reduction in Lean 4"
 authors:
-  - family-names: "Beale"
-    given-names: 'Andrew C. "Bealey"'
+  - family-names: "Beale (AKA Bealey)"
+    given-names: "Andrew C."
     alias: "Bealey"
 version: "4.2.0"
 date-released: "2026-12-20"
 repository-code: "https://github.com"
 license: "MIT"
-
