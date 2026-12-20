@@ -258,3 +258,63 @@ theorem conditional_four_slice_plus_fejer_closure (B_s q P_q : ℕ)
     linarith
 
 end BealeCollatz
+
+namespace BealeCollatz.Door4Closure
+
+/-- 1. Tree-Trunk Collapse (Theorem 5.9 2-Adic Locality):
+    When v + P_j ≥ p_n, the phase factor exp(2πi * ξ_odd * 3^{-(j+1)} * 2^{v + P_j} / 2^{p_n}) = 1. -/
+theorem tree_trunk_phase_vanish (p_n v P_j : ℕ) (xi_odd inv3_pow : ℤ)
+    (h_height : p_n ≤ v + P_j) :
+    Complex.exp (2 * Real.pi * Complex.I *
+      ((xi_odd * inv3_pow * (2 : ℤ) ^ (v + P_j) : ℤ) : ℂ) / ((2 : ℕ) ^ p_n : ℂ)) = 1 := by
+  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h_height
+  have hpow : (2 : ℤ) ^ (v + P_j) = (2 : ℤ) ^ p_n * (2 : ℤ) ^ k := by
+    rw [hk, pow_add]
+  have hdiv : ((xi_odd * inv3_pow * (2 : ℤ) ^ (v + P_j) : ℤ) : ℂ) / ((2 : ℕ) ^ p_n : ℂ) =
+      ((xi_odd * inv3_pow * (2 : ℤ) ^ k : ℤ) : ℂ) := by
+    push_cast [hpow]
+    have h2ne : ((2 : ℂ) ^ p_n) ≠ 0 := pow_ne_zero p_n (by norm_num)
+    field_simp [h2ne]
+  rw [hdiv]
+  exact Complex.exp_int_mul_two_pi_mul_I (xi_odd * inv3_pow * (2 : ℤ) ^ k)
+
+/-- 2. Modulo-24 Two-Step Sibling Branch Existence (Theorem 5.11):
+    For every odd residue r ∈ {1, 3, ..., 23} mod 24, extending by one odd lift (x = r + 24*k)
+    produces both a next-step climb (3x' + 1 ≡ 2 mod 4) and a next-step drop (3x' + 1 ≡ 0 mod 4). -/
+def nextOddMod24 (r : ℕ) (b : ℕ) : ℕ :=
+  let x := r + 24 * b
+  let y := 3 * x + 1
+  if y % 8 == 0 then y / 8
+  else if y % 4 == 0 then y / 4
+  else y / 2
+
+theorem mod24_two_step_both_branches :
+    ∀ r ∈ ({1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23} : Finset ℕ),
+      (∃ b < 4, (3 * nextOddMod24 r b + 1) % 4 = 2) ∧
+      (∃ b < 4, (3 * nextOddMod24 r b + 1) % 4 = 0) := by
+  decide
+
+/-- 3. Sibling Branch Amplitude Contraction (Lemma 2.4 + Theorem 5.8):
+    For balanced sibling weights u ∈ [κ₀, 1 - κ₀] with 0 < κ₀ ≤ 1/2,
+    opposite-phase sibling branches contract amplitude by at most (1 - 2κ₀) < 1. -/
+theorem sibling_branch_contraction (u kappa0 : ℝ)
+    (h_pos : 0 < kappa0) (h_half : kappa0 ≤ 1 / 2)
+    (h_lower : kappa0 ≤ u) (h_upper : u ≤ 1 - kappa0) :
+
+    |u * 1 + (1 - u) * (-1)| ≤ 1 - 2 * kappa0 := by
+  have h_id : u * 1 + (1 - u) * (-1) = 2 * u - 1 := by ring
+  rw [h_id, abs_le]
+  constructor <;> linarith
+
+/-- 4. Discrete Integer Threshold Closure (Proposition 5.14):
+    Once E_total < 1 - 2^{-(B_s + 1)} and N_surv ≤ E_total, N_surv = 0. -/
+theorem door4_zero_survivors (N_surv : ℕ) (E_total : ℝ) (B_s : ℕ)
+    (h_bound : (N_surv : ℝ) ≤ E_total)
+    (h_thresh : E_total < 1 - (2 : ℝ) ^ (-(B_s + 1 : ℤ))) :
+    N_surv = 0 := by
+  have h_pos : (0 : ℝ) < (2 : ℝ) ^ (-(B_s + 1 : ℤ)) := zpow_pos (by norm_num) _
+  have h_lt_one : (N_surv : ℝ) < 1 := by linarith
+  exact Nat.cast_lt_one.mp h_lt_one
+
+end BealeCollatz.Door4Closure
+
