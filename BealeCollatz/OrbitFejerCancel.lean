@@ -504,3 +504,82 @@ theorem purist_fejer_to_zero_survivors {α : Type*} [DecidableEq α]
     h_trunc_tail := h_trunc_tail
   }
   exact master_no_ghosts_from_spectral_bound h_crit D
+/-- 16. Item A (Part 1) — Exact Double-Sum Cosine Expansion of the Fejér Kernel:
+    Unpacks the squared-norm definition `fejerKernel H θ` into the exact double cosine
+    sum `(1 / H) * ∑ m ∈ range H, ∑ n ∈ range H, cos (((m : ℝ) - n) * θ)`. -/
+theorem fejerKernel_eq_double_cos_sum (H : ℕ) (θ : ℝ) :
+    fejerKernel H θ =
+      ((1 : ℝ) / (H : ℝ)) *
+        ∑ m ∈ Finset.range H, ∑ n ∈ Finset.range H,
+          Real.cos (((m : ℝ) - (n : ℝ)) * θ) := by
+  unfold fejerKernel
+  congr 1
+  have h_norm :
+      ‖∑ m ∈ Finset.range H, Complex.exp (Complex.I * (m : ℂ) * (θ : ℂ))‖ ^ 2 =
+      ((star (∑ m ∈ Finset.range H, Complex.exp (Complex.I * (m : ℂ) * (θ : ℂ)))) *
+        (∑ n ∈ Finset.range H, Complex.exp (Complex.I * (n : ℂ) * (θ : ℂ)))).re := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_eq_conj_mul_self]
+  rw [h_norm, star_sum, Finset.sum_mul_sum, Complex.re_sum]
+  apply Finset.sum_congr rfl
+  intro m _
+  rw [Complex.re_sum]
+  apply Finset.sum_congr rfl
+  intro n _
+  have h_conj :
+      star (Complex.exp (Complex.I * (m : ℂ) * (θ : ℂ))) =
+      Complex.exp (-Complex.I * (m : ℂ) * (θ : ℂ)) := by
+    rw [← Complex.exp_conj]
+    simp [mul_comm, mul_left_comm]
+  rw [h_conj, ← Complex.exp_add]
+  have h_arg :
+      -Complex.I * (m : ℂ) * (θ : ℂ) + Complex.I * (n : ℂ) * (θ : ℂ) =
+      (((n : ℝ) - (m : ℝ)) * θ : ℝ) * Complex.I := by
+    push_cast
+    ring
+  rw [h_arg, Complex.exp_ofReal_mul_I_re, ← Real.cos_neg]
+  congr 1
+  ring
+
+/-- 17. Item A (Part 2) — Exact Pointwise Upper Bound `fejerKernel H θ ≤ H`:
+    Follows directly from `fejerKernel_eq_double_cos_sum` since `cos ≤ 1` on all `H^2` pairs. -/
+theorem fejerKernel_le_bandwidth (H : ℕ) (hH : 1 ≤ H) (θ : ℝ) :
+    fejerKernel H θ ≤ (H : ℝ) := by
+  rw [fejerKernel_eq_double_cos_sum]
+  have h_sum_le :
+      ∑ m ∈ Finset.range H, ∑ n ∈ Finset.range H,
+        Real.cos (((m : ℝ) - (n : ℝ)) * θ) ≤ (H : ℝ) * (H : ℝ) := by
+    calc
+      ∑ m ∈ Finset.range H, ∑ n ∈ Finset.range H,
+          Real.cos (((m : ℝ) - (n : ℝ)) * θ)
+        ≤ ∑ _m ∈ Finset.range H, ∑ _n ∈ Finset.range H, (1 : ℝ) := by
+          apply Finset.sum_le_sum; intro m _
+          apply Finset.sum_le_sum; intro n _
+          exact Real.cos_le_one _
+      _ = (H : ℝ) * (H : ℝ) := by
+          simp [Finset.sum_const, Finset.card_range, mul_comm]
+  have hH_pos : (0 : ℝ) < (H : ℝ) := by positivity
+  calc
+    ((1 : ℝ) / (H : ℝ)) *
+        ∑ m ∈ Finset.range H, ∑ n ∈ Finset.range H,
+          Real.cos (((m : ℝ) - (n : ℝ)) * θ)
+      ≤ ((1 : ℝ) / (H : ℝ)) * ((H : ℝ) * (H : ℝ)) := by
+        exact mul_le_mul_of_nonneg_left h_sum_le (by positivity)
+    _ = (H : ℝ) := by
+        have hH_ne : (H : ℝ) ≠ 0 := ne_of_gt hH_pos
+        field_simp [hH_ne]
+
+/-- 18. Item A (Part 3) — Four-Band Parseval Majorant Split (`h_parseval_split` Bridge):
+    Proves that if a finite parity-vector sum `∑ p ∈ A, w p * M p` is bounded by the
+    sum of its 4 spectral components (`I_zero + I_low + I_high + I_trunc`), and each
+    component satisfies its corresponding band envelope (`E_zero`, `E_low`, `E_high`, `E_trunc`),
+    then `h_parseval_split` holds identically. -/
+theorem parseval_four_band_instantiation {α : Type*}
+    (A : Finset α) (w M : α → ℝ)
+    (I_zero I_low I_high I_trunc E_zero E_low E_high E_trunc : ℝ)
+    (h_spectral_id : ∑ p ∈ A, w p * M p ≤ I_zero + I_low + I_high + I_trunc)
+    (h0 : I_zero ≤ E_zero)
+    (h1 : I_low ≤ E_low)
+    (h2 : I_high ≤ E_high)
+    (h3 : I_trunc ≤ E_trunc) :
+    ∑ p ∈ A, w p * M p ≤ E_zero + E_low + E_high + E_trunc := by
+  linarith
