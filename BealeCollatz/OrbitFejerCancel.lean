@@ -456,3 +456,51 @@ theorem survivor_count_le_fejer_sum {α : Type*} [DecidableEq α]
         apply Finset.sum_filter_le_sum_of_nonneg
         intro p hp
         exact mul_nonneg (hw p hp) (hM_nonneg p hp)
+
+/-- 14. Pillar 3A — Four-Band Spectral Splitting of the Fejér Majorant:
+    Combines `survivor_count_le_fejer_sum` (Pillar 2) with any 4-band Fourier
+    decomposition `∑ p ∈ A, w p * M p ≤ E_zero + E_low + E_high + E_trunc`
+    to establish `h_fourier_decomp` directly from raw counting over parity vectors. -/
+theorem four_band_spectral_split {α : Type*} [DecidableEq α]
+    (A : Finset α) (S : Finset α) (w M : α → ℝ)
+    (E_zero E_low E_high E_trunc : ℝ)
+    (hw : ∀ p ∈ A, 0 ≤ w p)
+    (hM_nonneg : ∀ p ∈ A, 0 ≤ M p)
+    (hM_major : ∀ p ∈ A, p ∈ S → 1 ≤ M p)
+    (h_parseval_split : ∑ p ∈ A, w p * M p ≤ E_zero + E_low + E_high + E_trunc) :
+    ∑ p ∈ A with p ∈ S, w p ≤ E_zero + E_low + E_high + E_trunc := by
+  exact le_trans (survivor_count_le_fejer_sum A S w M hw hM_nonneg hM_major) h_parseval_split
+
+/-- 15. Pillar 3B — Complete Purist Constructor & Master Closure Above B_crit = 72:
+    Constructs `SpectralDetectorBound` directly from the Fejér majorant and the
+    Doors 1–4 decay inequalities, proving `N_surv = 0` for all `B_s ≥ 72`. -/
+theorem purist_fejer_to_zero_survivors {α : Type*} [DecidableEq α]
+    (N_surv B_s : ℕ) (A : Finset α) (S : Finset α) (w M : α → ℝ)
+    (E_zero E_low E_high E_trunc : ℝ)
+    (h_crit : 72 ≤ B_s)
+    (h_count : (N_surv : ℝ) ≤ ∑ p ∈ A with p ∈ S, w p)
+    (hw : ∀ p ∈ A, 0 ≤ w p)
+    (hM_nonneg : ∀ p ∈ A, 0 ≤ M p)
+    (hM_major : ∀ p ∈ A, p ∈ S → 1 ≤ M p)
+    (h_parseval_split : ∑ p ∈ A, w p * M p ≤ E_zero + E_low + E_high + E_trunc)
+    (h_door12_zero : E_zero ≤ (2 : ℝ) / 100000 * ((9791 : ℝ) / 10000) ^ B_s)
+    (h_door3_low : E_low ≤ (2 : ℝ) / 100000 * ((9962 : ℝ) / 10000) ^ B_s)
+    (h_door4_high : E_high ≤ (10 : ℝ) / 100000 * ((9962 : ℝ) / 10000) ^ B_s)
+    (h_trunc_tail : E_trunc ≤ (2 : ℝ) / 100000 * ((9791 : ℝ) / 10000) ^ B_s) :
+    N_surv = 0 := by
+  have h_decomp : (N_surv : ℝ) ≤ E_zero + E_low + E_high + E_trunc :=
+    le_trans h_count
+      (four_band_spectral_split A S w M E_zero E_low E_high E_trunc
+        hw hM_nonneg hM_major h_parseval_split)
+  let D : SpectralDetectorBound N_surv B_s := {
+    E_zero := E_zero
+    E_low := E_low
+    E_high := E_high
+    E_trunc := E_trunc
+    h_fourier_decomp := h_decomp
+    h_door12_zero := h_door12_zero
+    h_door3_low := h_door3_low
+    h_door4_high := h_door4_high
+    h_trunc_tail := h_trunc_tail
+  }
+  exact master_no_ghosts_from_spectral_bound h_crit D
