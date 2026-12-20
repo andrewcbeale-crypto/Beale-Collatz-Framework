@@ -511,3 +511,34 @@ theorem theorem_78_post_burnout_resonance_lock (u n k : ℕ)
 #print axioms theorem_76_climb_plus_exit_contraction
 #print axioms theorem_77_post_burnout_exit_residue
 #print axioms theorem_78_post_burnout_resonance_lock
+
+/-- **Beale Theorem 79 (Exact `p_exit = 2` Valuation Lock Modulo 4)**:
+    For a maximal `n`-bit climb block `x_0 = (2u + 1) * 2^n - 1` peaking at
+    `peak = climbIter x_0 n`, the forced exit valuation is strictly `2`
+    (`¬ (8 ∣ 3 * peak + 1)`) if and only if `3^n * (2u + 1) % 4 = 3`,
+    which locks the parity of the upper seed `u`. -/
+theorem theorem_79_exact_p2_exit_iff (u n : ℕ) :
+    (¬ (8 ∣ 3 * climbIter ((2 * u + 1) * 2 ^ n - 1) n + 1)) ↔
+      (3 ^ n * (2 * u + 1)) % 4 = 3 := by
+  have hpeak := theorem_74_exact_single_block_climb (2 * u) n n (le_refl n)
+  simp only [Nat.sub_self, pow_zero, mul_one] at hpeak
+  rw [hpeak]
+  have hpos : 1 ≤ 3 ^ n * (2 * u + 1) := by
+    have : 1 ≤ 3 ^ n := Nat.one_le_pow n 3 (by decide)
+    omega
+  have hodd3 : 3 ^ n % 2 = 1 := by
+    induction n with
+    | zero => decide
+    | succ k ih =>
+      rw [pow_succ]
+      omega
+  have hodd_prod : (3 ^ n * (2 * u + 1)) % 2 = 1 := by
+    rw [Nat.mul_mod, hodd3]
+    omega
+  have hlin : 3 * (3 ^ n * (2 * u + 1) - 1) + 1 = 3 * (3 ^ n * (2 * u + 1)) - 2 := by
+    zify [hpos]
+    ring
+  rw [hlin]
+  omega
+
+#print axioms theorem_79_exact_p2_exit_iff
