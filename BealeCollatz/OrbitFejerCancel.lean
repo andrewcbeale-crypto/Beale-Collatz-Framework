@@ -805,3 +805,63 @@ theorem global_collatz_closure_from_72_cutoff (Descends : ℕ → Prop) (N_surv 
       omega
 
 end BealeCollatz.Door4Closure
+
+/-- 31. Obstacle 3 (Part 1) — Even Halving Drops Strictly Below 2^71:
+    Every even integer `x` in the strip `[2^71, 2^72)` satisfies `x / 2 < 2^71`,
+    landing immediately inside David Barina's verified `< 2^71` computational frontier. -/
+theorem strip_71_72_even_drops_below_barina_frontier (x : ℕ)
+    (hhi : x < 2 ^ 72) :
+    x / 2 < 2 ^ 71 := by
+  omega
+
+/-- 32. Obstacle 3 (Part 2) — Exact Quotient-Residue Decomposition of [2^71, 2^72):
+    Every integer `x ∈ [2^71, 2^72)` decomposes uniquely as `x = 524288 * q + r` with
+    `2^52 ≤ q < 2^53` and `r = x % 524288 < 524288`. -/
+theorem strip_71_72_mod2_19_block_decomp (x : ℕ)
+    (hlo : 2 ^ 71 ≤ x) (hhi : x < 2 ^ 72) :
+    2 ^ 52 ≤ x / 524288 ∧ x / 524288 < 2 ^ 53 ∧ x % 524288 < 524288 ∧
+    x = 524288 * (x / 524288) + x % 524288 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · omega
+  · omega
+  · omega
+  · omega
+
+/-- 33. Obstacle 3 (Part 3) — Three-Residue Block Reduction on [2^71, 2^72):
+    Reduces exhaustive verification of the entire 71-to-72-bit strip `[2^71, 2^72)`
+    (after Modulo-2^19 cylinder pruning) strictly to verifying the 3 arithmetic
+    progressions `524288 * q + 1`, `524288 * q + 3`, and `524288 * q + 5`
+    across `2^52 ≤ q < 2^53`. -/
+theorem strip_71_72_three_progression_reduction (Descends : ℕ → Prop)
+    (h_pruned : ∀ x : ℕ, 2 ^ 71 ≤ x → x < 2 ^ 72 →
+      x % 524288 ∉ ({1, 3, 5} : Finset ℕ) → Descends x)
+    (h_prog1 : ∀ q : ℕ, 2 ^ 52 ≤ q → q < 2 ^ 53 → Descends (524288 * q + 1))
+    (h_prog3 : ∀ q : ℕ, 2 ^ 52 ≤ q → q < 2 ^ 53 → Descends (524288 * q + 3))
+    (h_prog5 : ∀ q : ℕ, 2 ^ 52 ≤ q → q < 2 ^ 53 → Descends (524288 * q + 5)) :
+    ∀ x : ℕ, 2 ^ 71 ≤ x → x < 2 ^ 72 → Descends x := by
+  apply strip_71_72_cylinder_certificate_closure Descends h_pruned
+  intro x hlo hhi hmem
+  obtain ⟨hq_lo, hq_hi, _, hx_eq⟩ := strip_71_72_mod2_19_block_decomp x hlo hhi
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+  rcases hmem with hr1 | hr3 | hr5
+  · rw [hx_eq, hr1]; exact h_prog1 (x / 524288) hq_lo hq_hi
+  · rw [hx_eq, hr3]; exact h_prog3 (x / 524288) hq_lo hq_hi
+  · rw [hx_eq, hr5]; exact h_prog5 (x / 524288) hq_lo hq_hi
+
+/-- 34. Obstacle 4 — Peak-Escalator Strong Induction (`Descends x → ReachesOne x`):
+    Proves unconditionally by strong induction on `x` that for any transitive reachability
+    relation `Reaches : ℕ → ℕ → Prop`, if `1` reaches `1` and every `x ≥ 2` reaches some
+    strictly smaller positive integer `1 ≤ y < x`, then every `x ≥ 1` reaches `1`. -/
+theorem peak_escalator_descent_implies_reaches_one (Reaches : ℕ → ℕ → Prop)
+    (h_one : Reaches 1 1)
+    (h_trans : ∀ a b c, Reaches a b → Reaches b c → Reaches a c)
+    (h_desc : ∀ x : ℕ, 2 ≤ x → ∃ y : ℕ, 1 ≤ y ∧ y < x ∧ Reaches x y) :
+    ∀ x : ℕ, 1 ≤ x → Reaches x 1 := by
+  intro x
+  induction x using Nat.strongRecOn with
+  | ind n ih =>
+    intro hn1
+    rcases eq_or_lt_of_le hn1 with rfl | hn2
+    · exact h_one
+    · obtain ⟨y, hy1, hyn, hxy⟩ := h_desc n hn2
+      exact h_trans n y 1 hxy (ih y hyn hy1)
