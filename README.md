@@ -28,18 +28,21 @@ Machine-Checked Theorems (0 sorryAx, lean4checker-Verified)
 • BealeCollatz/TrustedCore.lean: Audit hub re-exporting verified core lemmas with axiom footprint checks.
 • BealeCollatz/Mod1024Sieve.lean & BealeCollatz/Modulo32Splitting.lean: Exact 2-adic modular residue sieving and branching invariants.
 • BealeCollatz/MarginGuardTube.lean & BealeCollatz/LowMotifTransfer.lean: Finite-state carry transducer conservation laws and scar-motif transfer bounds.
-• BealeCollatz/OrbitFejerCancel.lean (BealeCollatz.Door4Closure):
+• BealeCollatz/OrbitFejerCancel.lean (BealeCollatz.Door4Closure — 15 verified declarations):
 	• tree_trunk_phase_vanish: Exact 2-adic vanishing of phase increments above the frequency valuation height (\(v + P_j \ge p_n\)).
 	• mod24_two_step_both_branches: Exhaustive decide-verified proof that all 12 odd residues modulo 24 branch into both next-step climbs and drops within two steps.
 	• sibling_branch_contraction: Amplitude contraction bound (1 - 2κ₀) for balanced opposite-phase sibling branches.
-	• explicit_envelope_below_threshold & unconditional_no_ghosts_above_72: Explicit rational verification that \(C_{\text{total}} \cdot \theta_{\max}^{B_s} < 1 - 2^{-(B_s + 1)}\) forces \(N_{\text{surv}} = 0\) for all bit-lengths \(B_s \ge 72\).
+	• door4_zero_survivors, explicit_envelope_below_threshold, & unconditional_no_ghosts_above_72: Explicit rational verification that \(C_{\text{total}} \cdot \theta_{\max}^{B_s} < 1 - 2^{-(B_s + 1)}\) forces \(N_{\text{surv}} = 0\) for all bit-lengths \(B_s \ge 72\).
 	• SpectralDetectorBound, fejer_spectral_envelope_bridge, & master_no_ghosts_from_spectral_bound: Modular 4-band Fourier decomposition interface linking \(N_{\text{surv}}\) to \(E_{\text{total}}\).
+	• fejerKernel, fejerKernel_nonneg, & fejerKernel_at_zero (Pillar 1): Squared-norm Dirichlet definition of the degree-H Fejér kernel with formal proofs of global non-negativity (\(F_H(\theta) \ge 0\)) and peak normalization (\(F_H(0) = H\)).
+	• indicator_le_scaled_fejer, off_target_scaled_fejer_nonneg, & survivor_count_le_fejer_sum (Pillar 2): Exact interval indicator majorization proving that summing a scaled Fejér kernel over parity vectors strictly dominates the target survivor count.
+	• four_band_spectral_split & purist_fejer_to_zero_survivors (Pillar 3): End-to-end constructor building SpectralDetectorBound directly from the Fejér majorant and Doors 1–4 bounds to prove \(N_{\text{surv}} = 0\) for all \(B_s \ge 72\).
 • BealeFramework_v4_1_3.lean: Master conditional closure theorems and 65 verified framework lemmas.
 
 Exact Remaining Interface (Open Problem 5.15 & Finite Strip)
 
 To preserve strict mathematical transparency, this repository isolates what is already machine-checked from the two remaining steps required for an unconditional proof:
-1. Analytical Instantiation of SpectralDetectorBound: Formally instantiating the 4-band Fourier decomposition inequality (h_fourier_decomp and the per-band decay bounds h_door12_zero, h_door3_low, h_door4_high, h_trunc_tail) for the exact non-descending trajectory count \(N_{\text{surv}}\) above \(B_s \ge 72\).
+1. Analytical Instantiation of purist_fejer_to_zero_survivors: Formally instantiating the Fejér majorant Fourier split (h_parseval_split) and the per-band exponential decay bounds (h_door12_zero, h_door3_low, h_door4_high, h_trunc_tail) for the exact non-descending trajectory count \(N_{\text{surv}}\) above \(B_s \ge 72\).
 2. Single 1-Bit Computational Strip \([2^{71}, 2^{72})\): Exhaustively clearing the single bit-length interval between the current 2⁷¹ computational frontier and \(B_{\text{crit}} = 72\).
 
 Local Build & Verification
