@@ -685,3 +685,26 @@ theorem complete_beale_four_door_instantiation {α : Type*} [DecidableEq α]
       (by positivity) h_khigh_pos h_khigh_half h_tree_high h_rate_high
   exact purist_fejer_to_zero_survivors N_surv B_s A S w M I_zero I_low I_high I_trunc
     h_crit h_count hw hM_nonneg hM_major h_spectral_id h0 h1 h2 h3
+
+    /-- 24. Item C2 (Quantitative Branching Quota Threshold):
+    Proves that if active Modulo-24 sibling branching occurs at least once every
+    10 bit-steps (`B_s ≤ 10 * m`) with per-branch contraction `1 - 2 * kappa0 ≤ 9625 / 10000`,
+    then `(1 - 2 * kappa0) ^ m ≤ (9962 / 10000) ^ B_s` holds automatically. -/
+theorem branching_quota_implies_decay_rate (kappa0 : ℝ) (m B_s : ℕ)
+    (h_pos : 0 < kappa0) (h_half : kappa0 ≤ 1 / 2)
+    (h_contr : 1 - 2 * kappa0 ≤ (9625 : ℝ) / 10000)
+    (h_quota : B_s ≤ 10 * m) :
+    (1 - 2 * kappa0) ^ m ≤ ((9962 : ℝ) / 10000) ^ B_s := by
+  have h_factor_nonneg : 0 ≤ 1 - 2 * kappa0 := by linarith
+  have h1 : (1 - 2 * kappa0) ^ m ≤ ((9625 : ℝ) / 10000) ^ m :=
+    pow_le_pow_left₀ h_factor_nonneg h_contr m
+  have h_block : ((9625 : ℝ) / 10000) ≤ ((9962 : ℝ) / 10000) ^ 10 := by
+    norm_num
+  have h2 : ((9625 : ℝ) / 10000) ^ m ≤ (((9962 : ℝ) / 10000) ^ 10) ^ m :=
+    pow_le_pow_left₀ (by norm_num) h_block m
+  have h3 : (((9962 : ℝ) / 10000) ^ 10) ^ m = ((9962 : ℝ) / 10000) ^ (10 * m) := by
+    rw [← pow_mul]
+  have h4 : ((9962 : ℝ) / 10000) ^ (10 * m) ≤ ((9962 : ℝ) / 10000) ^ B_s :=
+    pow_le_pow_of_le_one (by norm_num) (by norm_num) h_quota
+  linarith
+
