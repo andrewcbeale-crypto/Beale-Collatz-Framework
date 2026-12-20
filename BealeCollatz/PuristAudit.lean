@@ -2,7 +2,7 @@ import BealeCollatz.SandboxExtensions
 import BealeCollatz.TrustedCore
 import BealeCollatz.OrbitFejerCancel
 import BealeFramework_v4_1_3
-
+import BealeCollatz.Theorems54to76
 open BealeCollatz.TrustedCore
 
 -- Audits core definitions and ensures zero sorryAx or native compiler trust axioms appear
