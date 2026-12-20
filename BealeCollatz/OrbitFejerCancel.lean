@@ -583,3 +583,29 @@ theorem parseval_four_band_instantiation {α : Type*}
     (h3 : I_trunc ≤ E_trunc) :
     ∑ p ∈ A, w p * M p ≤ E_zero + E_low + E_high + E_trunc := by
   linarith
+
+  /-- 19. Item B (Part 1) — Door 1 Mod-2^19 Column Density Bound (`3 / 2^18 < 2 / 100000`):
+    Proves that at most 3 surviving odd residue classes out of 2^18 = 262,144
+    satisfies the exact rational prefactor bound `3 / 262144 ≤ 2 / 100000`. -/
+theorem mod2_19_column_density_le_prefactor (surviving_cols : ℕ)
+    (h_cols : surviving_cols ≤ 3) :
+    (surviving_cols : ℝ) / 262144 ≤ (2 : ℝ) / 100000 := by
+  have h_cast : (surviving_cols : ℝ) ≤ 3 := Nat.cast_le.mpr h_cols
+  linarith
+
+/-- 20. Item B (Part 2) — Combined Door 1 + Door 2 Main Drift & Tail Instantiation:
+    Couples the Modulo-2^19 column count (`surviving_cols ≤ 3` out of `2^18`)
+    with the RHS Carry-Recoil scar decay `(9791 / 10000) ^ B_s` to instantiate both
+    `h_door12_zero` and `h_trunc_tail` directly. -/
+theorem door12_scar_drift_bound (E_band : ℝ) (surviving_cols B_s : ℕ)
+    (h_cols : surviving_cols ≤ 3)
+    (h_scar_decay : E_band ≤ ((surviving_cols : ℝ) / 262144) * ((9791 : ℝ) / 10000) ^ B_s) :
+    E_band ≤ (2 : ℝ) / 100000 * ((9791 : ℝ) / 10000) ^ B_s := by
+  have h_pref : (surviving_cols : ℝ) / 262144 ≤ (2 : ℝ) / 100000 :=
+    mod2_19_column_density_le_prefactor surviving_cols h_cols
+  have h_pow_nonneg : (0 : ℝ) ≤ ((9791 : ℝ) / 10000) ^ B_s := by positivity
+  calc
+    E_band ≤ ((surviving_cols : ℝ) / 262144) * ((9791 : ℝ) / 10000) ^ B_s := h_scar_decay
+    _ ≤ ((2 : ℝ) / 100000) * ((9791 : ℝ) / 10000) ^ B_s :=
+        mul_le_mul_of_nonneg_right h_pref h_pow_nonneg
+
