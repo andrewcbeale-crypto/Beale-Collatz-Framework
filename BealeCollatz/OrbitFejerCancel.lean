@@ -805,6 +805,176 @@ theorem valuation_walk_hits_or_jumps_target (P : ℕ → ℕ) (n T : ℕ)
       · right
         refine ⟨m, Nat.lt_succ_self m, hm, ?_⟩
         omega
+/-- 55. Concrete Strip [2^71, 2^72) Closure Using Proven Descent of `{1, 3, 5} mod 524288`:
+    Instantiates `h_prog1`, `h_prog3`, and `h_prog5` unconditionally using theorems #44 and #45,
+    reducing the entire `[2^71, 2^72)` strip strictly to `h_pruned_71_72` (the 262,141 pruned
+    odd residue classes modulo 524,288) with zero GPU verification on `{1, 3, 5}`. -/
+def collatzAccelOdd (x : ℕ) : ℕ :=
+  let y := 3 * x + 1
+  if y % 16 == 0 then y / 16
+  else if y % 8 == 0 then y / 8
+  else if y % 4 == 0 then y / 4
+  else y / 2
+
+theorem strip_71_72_closed_from_pruned_certificate
+    (Reaches : ℕ → ℕ → Prop)
+    (h_step : ∀ x : ℕ, 1 ≤ x → Reaches x (collatzAccelOdd x))
+    (h_trans : ∀ a b c, Reaches a b → Reaches b c → Reaches a c)
+    (h_pruned_71_72 : ∀ x : ℕ, 2 ^ 71 ≤ x → x < 2 ^ 72 →
+      x % 524288 ∉ ({1, 3, 5} : Finset ℕ) →
+      ∃ y : ℕ, 1 ≤ y ∧ y < x ∧ Reaches x y) :
+    ∀ x : ℕ, 2 ^ 71 ≤ x → x < 2 ^ 72 →
+      ∃ y : ℕ, 1 ≤ y ∧ y < x ∧ Reaches x y := by
+  let Descends : ℕ → Prop := fun x => ∃ y : ℕ, 1 ≤ y ∧ y < x ∧ Reaches x y
+  apply strip_71_72_three_progression_reduction Descends h_pruned_71_72
+  · intro q hq_lo _
+    let x := 524288 * q + 1
+    have hx_gt5 : 5 < x := by omega
+    have hmod : x % 524288 = 1 := by omega
+    obtain ⟨h4, hlt⟩ := (mod2_19_res1_and_res5_drop_step1 x hx_gt5 (Or.inl hmod)).1 hmod
+    have h16 : (3 * x + 1) % 16 ≠ 0 := by omega
+    have haccel : collatzAccelOdd x = (3 * x + 1) / 4 := by
+      unfold collatzAccelOdd
+      dsimp only
+      have hb16 : ((3 * x + 1) % 16 == 0) = false := beq_eq_false_iff_ne.mpr h16
+      have hb8 : ((3 * x + 1) % 8 == 0) = false := beq_eq_false_iff_ne.mpr (by omega)
+      have hb4 : ((3 * x + 1) % 4 == 0) = true := beq_iff_eq.mpr h4
+      simp [hb16, hb8, hb4]
+    refine ⟨collatzAccelOdd x, ?_, ?_, h_step x (by omega)⟩
+    · rw [haccel]; omega
+    · rw [haccel]; exact hlt
+  · intro q hq_lo _
+    have hq1 : 1 ≤ q := by omega
+    obtain ⟨hm0, hm1, hm2, hm3, hm4, hm5, hm6, hm7, hx8_eq, hx8_lt⟩ :=
+      mod2_19_res3_drops_in_8_odd_steps q hq1
+    let x0 := 524288 * q + 3
+    let x1 := (3 * x0 + 1) / 2
+    let x2 := (3 * x1 + 1) / 16
+    let x3 := (3 * x2 + 1) / 4
+    let x4 := (3 * x3 + 1) / 4
+    let x5 := (3 * x4 + 1) / 4
+    let x6 := (3 * x5 + 1) / 4
+    let x7 := (3 * x6 + 1) / 4
+    let x8 := (3 * x7 + 1) / 4
+    have ha0 : collatzAccelOdd x0 = x1 := by
+      unfold collatzAccelOdd; dsimp only [x0, x1]
+      have b16 : ((3 * (524288 * q + 3) + 1) % 16 == 0) = false := beq_eq_false_iff_ne.mpr (by omega)
+      have b8 : ((3 * (524288 * q + 3) + 1) % 8 == 0) = false := beq_eq_false_iff_ne.mpr (by omega)
+      have b4 : ((3 * (524288 * q + 3) + 1) % 4 == 0) = false := beq_eq_false_iff_ne.mpr (by omega)
+      simp [b16, b8, b4]
+    have ha1 : collatzAccelOdd x1 = x2 := by
+      unfold collatzAccelOdd; dsimp only [x1, x2]
+      have b16 : ((3 * ((3 * (524288 * q + 3) + 1) / 2) + 1) % 16 == 0) = true := beq_iff_eq.mpr hm1
+      simp [b16]
+    have mk_step4 : ∀ z : ℕ, (3 * z + 1) % 4 = 0 → (3 * z + 1) % 8 ≠ 0 →
+        collatzAccelOdd z = (3 * z + 1) / 4 := by
+      intro z hz4 hz8
+      unfold collatzAccelOdd; dsimp only
+      have b16 : ((3 * z + 1) % 16 == 0) = false := beq_eq_false_iff_ne.mpr (by omega)
+      have b8 : ((3 * z + 1) % 8 == 0) = false := beq_eq_false_iff_ne.mpr hz8
+      have b4 : ((3 * z + 1) % 4 == 0) = true := beq_iff_eq.mpr hz4
+      simp [b16, b8, b4]
+    have ha2 : collatzAccelOdd x2 = x3 := mk_step4 x2 hm2 (by dsimp only [x2, x1, x0]; omega)
+    have ha3 : collatzAccelOdd x3 = x4 := mk_step4 x3 hm3 (by dsimp only [x3, x2, x1, x0]; omega)
+    have ha4 : collatzAccelOdd x4 = x5 := mk_step4 x4 hm4 (by dsimp only [x4, x3, x2, x1, x0]; omega)
+    have ha5 : collatzAccelOdd x5 = x6 := mk_step4 x5 hm5 (by dsimp only [x5, x4, x3, x2, x1, x0]; omega)
+    have ha6 : collatzAccelOdd x6 = x7 := mk_step4 x6 hm6 (by dsimp only [x6, x5, x4, x3, x2, x1, x0]; omega)
+    have ha7 : collatzAccelOdd x7 = x8 := mk_step4 x7 hm7 (by dsimp only [x7, x6, x5, x4, x3, x2, x1, x0]; omega)
+    have r01 : Reaches x0 x1 := ha0 ▸ h_step x0 (by dsimp only [x0]; omega)
+    have r12 : Reaches x1 x2 := ha1 ▸ h_step x1 (by dsimp only [x1, x0]; omega)
+    have r23 : Reaches x2 x3 := ha2 ▸ h_step x2 (by dsimp only [x2, x1, x0]; omega)
+    have r34 : Reaches x3 x4 := ha3 ▸ h_step x3 (by dsimp only [x3, x2, x1, x0]; omega)
+    have r45 : Reaches x4 x5 := ha4 ▸ h_step x4 (by dsimp only [x4, x3, x2, x1, x0]; omega)
+    have r56 : Reaches x5 x6 := ha5 ▸ h_step x5 (by dsimp only [x5, x4, x3, x2, x1, x0]; omega)
+    have r67 : Reaches x6 x7 := ha6 ▸ h_step x6 (by dsimp only [x6, x5, x4, x3, x2, x1, x0]; omega)
+    have r78 : Reaches x7 x8 := ha7 ▸ h_step x7 (by dsimp only [x7, x6, x5, x4, x3, x2, x1, x0]; omega)
+    have r08 : Reaches x0 x8 :=
+      h_trans _ _ _ r01 (h_trans _ _ _ r12 (h_trans _ _ _ r23
+        (h_trans _ _ _ r34 (h_trans _ _ _ r45 (h_trans _ _ _ r56 (h_trans _ _ _ r67 r78))))))
+    refine ⟨x8, ?_, hx8_lt, r08⟩
+    rw [hx8_eq]; omega
+  · intro q hq_lo _
+    let x := 524288 * q + 5
+    have hx_gt5 : 5 < x := by omega
+    have hmod : x % 524288 = 5 := by omega
+    obtain ⟨h16, hlt⟩ := (mod2_19_res1_and_res5_drop_step1 x hx_gt5 (Or.inr hmod)).2 hmod
+    have haccel : collatzAccelOdd x = (3 * x + 1) / 16 := by
+      unfold collatzAccelOdd; dsimp only
+      have hb16 : ((3 * x + 1) % 16 == 0) = true := beq_iff_eq.mpr h16
+      simp [hb16]
+    refine ⟨collatzAccelOdd x, ?_, ?_, h_step x (by omega)⟩
+    · rw [haccel]; omega
+    · rw [haccel]; exact hlt
+
+/-- 56. Master Concrete Reduction Under Maximal 1-in-72 Branching Quota (`B_s ≤ 72 * m`):
+    Wires concrete Fejér majorization (`#46`), raw Modulo-2^19 + `101` scar decay (`#36`),
+    2% sibling balance sufficiency (`#39`), and the maximal 1-in-72 branching quota (`#48`)
+    into `N_surv = 0` for all `B_s ≥ 72`. -/
+theorem concrete_beale_reduction_maximal72 {α ι_low ι_high : Type*} [DecidableEq α]
+    (N_surv B_s : ℕ) (A_pool : Finset ℕ) (A : Finset α) (S : Finset α)
+    (w : α → ℝ) (phase : α → ℝ) (H : ℕ) (c_min : ℝ)
+    (f_zero f_low f_high f_trunc : α → ℝ)
+    (E_zero E_trunc : ℕ → ℝ)
+    (rho_low rho_high : ℝ)
+    (shells_low : Finset ι_low) (switches_low : ι_low → ℕ)
+    (shells_high : Finset ι_high) (switches_high : ι_high → ℕ)
+    (h_crit : 72 ≤ B_s)
+    (h_count : (N_surv : ℝ) ≤ ∑ p ∈ A with p ∈ S, w p)
+    (hc : 0 < c_min) (hw : ∀ p ∈ A, 0 ≤ w p)
+    (h_lower : ∀ p ∈ A, p ∈ S → c_min ≤ fejerKernel H (phase p))
+    (h_pointwise : ∀ p ∈ A,
+      w p * (((1 : ℝ) / c_min) * fejerKernel H (phase p)) ≤
+        f_zero p + f_low p + f_high p + f_trunc p)
+    (h_band_zero : ∑ p ∈ A, f_zero p ≤ E_zero B_s)
+    (h_band_trunc : ∑ p ∈ A, f_trunc p ≤ E_trunc B_s)
+    (h_sieve : ∀ x ∈ A_pool, x % 524288 ∈ ({1, 3, 5} : Finset ℕ))
+    (h_init_zero : E_zero 0 ≤ ((A_pool.image (fun x => x % 524288)).card : ℝ) / 262144)
+    (h_step_zero : ∀ k < B_s, E_zero (k + 1) ≤ E_zero k * ((9791 : ℝ) / 10000))
+    (h_init_trunc : E_trunc 0 ≤ ((A_pool.image (fun x => x % 524288)).card : ℝ) / 262144)
+    (h_step_trunc : ∀ k < B_s, E_trunc (k + 1) ≤ E_trunc k * ((9791 : ℝ) / 10000))
+    (h_rho_low_lo : (2 : ℝ) / 100 ≤ rho_low) (h_rho_low_hi : rho_low ≤ (98 : ℝ) / 100)
+    (h_tree_low : ∑ p ∈ A, f_low p ≤
+      ((2 : ℝ) / 100000) * (1 - 2 * (2 * rho_low * (1 - rho_low))) ^
+        (∑ s ∈ shells_low, switches_low s))
+    (h_quota72_low : B_s ≤ 72 * ∑ s ∈ shells_low, switches_low s)
+    (h_rho_high_lo : (2 : ℝ) / 100 ≤ rho_high) (h_rho_high_hi : rho_high ≤ (98 : ℝ) / 100)
+    (h_tree_high : ∑ p ∈ A, f_high p ≤
+      ((10 : ℝ) / 100000) * (1 - 2 * (2 * rho_high * (1 - rho_high))) ^
+        (∑ s ∈ shells_high, switches_high s))
+    (h_quota72_high : B_s ≤ 72 * ∑ s ∈ shells_high, switches_high s) :
+    N_surv = 0 := by
+  have h_part := fejer_four_band_exact_partition A w
+    (fun p => ((1 : ℝ) / c_min) * fejerKernel H (phase p))
+    f_zero f_low f_high f_trunc h_pointwise
+  have h_ortho : ∑ p ∈ A, w p * (((1 : ℝ) / c_min) * fejerKernel H (phase p)) ≤
+      E_zero B_s + (∑ p ∈ A, f_low p) + (∑ p ∈ A, f_high p) + E_trunc B_s := by
+    linarith
+  have h_decomp : (N_surv : ℝ) ≤
+      E_zero B_s + (∑ p ∈ A, f_low p) + (∑ p ∈ A, f_high p) + E_trunc B_s :=
+    le_trans h_count
+      (concrete_fejer_four_band_bridge A S w phase H c_min
+        (E_zero B_s) (∑ p ∈ A, f_low p) (∑ p ∈ A, f_high p) (E_trunc B_s)
+        hc hw h_lower h_ortho)
+  have h0 := rhs_scar_pool_drift_bound A_pool E_zero B_s h_sieve h_init_zero h_step_zero
+  have h3 := rhs_scar_pool_drift_bound A_pool E_trunc B_s h_sieve h_init_trunc h_step_trunc
+  have h_klow_pos : 0 < 2 * rho_low * (1 - rho_low) := by nlinarith
+  have h_klow_half : 2 * rho_low * (1 - rho_low) ≤ 1 / 2 := by
+    nlinarith [sq_nonneg (rho_low - (1 : ℝ) / 2)]
+  have h_klow_contr := beale_sibling_balance_threshold_at_trunk rho_low h_rho_low_lo h_rho_low_hi
+  have h_rate_low := maximal_quota_72_implies_decay_rate (2 * rho_low * (1 - rho_low))
+    (∑ s ∈ shells_low, switches_low s) B_s h_klow_pos h_klow_half h_klow_contr h_quota72_low
+  have h1 := nonzero_ripple_band_bound (∑ p ∈ A, f_low p) ((2 : ℝ) / 100000)
+    (2 * rho_low * (1 - rho_low)) (∑ s ∈ shells_low, switches_low s) B_s
+    (by positivity) h_klow_pos h_klow_half h_tree_low h_rate_low
+  have h_khigh_pos : 0 < 2 * rho_high * (1 - rho_high) := by nlinarith
+  have h_khigh_half : 2 * rho_high * (1 - rho_high) ≤ 1 / 2 := by
+    nlinarith [sq_nonneg (rho_high - (1 : ℝ) / 2)]
+  have h_khigh_contr := beale_sibling_balance_threshold_at_trunk rho_high h_rho_high_lo h_rho_high_hi
+  have h_rate_high := maximal_quota_72_implies_decay_rate (2 * rho_high * (1 - rho_high))
+    (∑ s ∈ shells_high, switches_high s) B_s h_khigh_pos h_khigh_half h_khigh_contr h_quota72_high
+  have h2 := nonzero_ripple_band_bound (∑ p ∈ A, f_high p) ((10 : ℝ) / 100000)
+    (2 * rho_high * (1 - rho_high)) (∑ s ∈ shells_high, switches_high s) B_s
+    (by positivity) h_khigh_pos h_khigh_half h_tree_high h_rate_high
 
 end BealeCollatz.Door4Closure
 
