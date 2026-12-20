@@ -8,3 +8,7 @@ open BealeCollatz.TrustedCore
 #print axioms collatz
 #print axioms syracuseOdd
 -- Add `#print axioms <theorem_name>` for your main theorems in BealeFramework_v4_1_3 and OrbitFejerCancel
+#print axioms BealeCollatz.Door4Closure.tree_trunk_phase_vanish
+#print axioms BealeCollatz.Door4Closure.mod24_two_step_both_branches
+#print axioms BealeCollatz.Door4Closure.sibling_branch_contraction
+#print axioms BealeCollatz.Door4Closure.purist_fejer_to_zero_survivors
