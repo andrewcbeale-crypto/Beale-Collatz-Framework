@@ -803,3 +803,5 @@ theorem global_collatz_closure_from_72_cutoff (Descends : ℕ → Prop) (N_surv 
       obtain ⟨B_s, hB72, hN_pos⟩ := h_counterexample_band x h2 h_not_desc
       have hN_zero : N_surv B_s = 0 := h_above_72_zero B_s hB72
       omega
+
+end BealeCollatz.Door4Closure
