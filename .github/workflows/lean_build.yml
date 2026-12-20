@@ -25,10 +25,7 @@ jobs:
             lake exe cache get
           fi
 
-      - name: Build all Lean 4 targets
-        run: lake build
-
-        - name: Zero-Sorry & Axiom Footprint Audit
+      - name: Zero-Sorry & Axiom Footprint Audit
         run: |
           lake build 2>&1 | tee build_report.txt
           lake env lean BealeCollatz/PuristAudit.lean 2>&1 | tee -a build_report.txt
@@ -36,8 +33,7 @@ jobs:
             echo "ERROR: Unverified axiom, sorryAx, or compiler trust shortcut detected!"
             exit 1
           fi
-          echo "SUCCESS: 0 sorryAx, 0 custom axioms — all proofs depend strictly on [propext, Classical.choice, Quot.sound]."
-
+          echo "SUCCESS: 0 sorryAx, 0 custom axioms."
 
       - name: Independent External Kernel Replay (lean4checker)
         run: |
