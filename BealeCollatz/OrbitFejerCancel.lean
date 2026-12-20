@@ -415,3 +415,44 @@ theorem fejerKernel_at_zero (H : ℕ) (hH : 1 ≤ H) :
   have hH_ne : (H : ℝ) ≠ 0 := by positivity
   field_simp [hH_ne]
 
+/-- 12. Pillar 2A — Indicator Majorant Bound (Purist Interval Envelopment):
+    Any non-negative kernel `K(θ) ≥ 0` that achieves a positive lower bound `c_min ≤ K(θ)`
+    on an active target set `S` produces a smooth trigonometric majorant `(1 / c_min) * K(θ)`
+    that dominates the sharp indicator `1_S(θ)` everywhere (`1 ≤ (1 / c_min) * K(θ)` on `S`,
+    and `0 ≤ (1 / c_min) * K(θ)` off `S`). -/
+theorem indicator_le_scaled_fejer {H : ℕ} {θ c_min : ℝ}
+    (hc : 0 < c_min)
+    (h_on_target : c_min ≤ fejerKernel H θ) :
+    (1 : ℝ) ≤ ((1 : ℝ) / c_min) * fejerKernel H θ := by
+  rw [one_div_mul_eq_div, le_div_iff₀ hc]
+  linarith
+
+theorem off_target_scaled_fejer_nonneg {H : ℕ} {θ c_min : ℝ}
+    (hc : 0 < c_min) :
+    (0 : ℝ) ≤ ((1 : ℝ) / c_min) * fejerKernel H θ := by
+  exact mul_nonneg (one_div_nonneg.mpr (le_of_lt hc)) (fejerKernel_nonneg H θ)
+
+/-- 13. Pillar 2B — Finite Sum Majorization of Survivor Count `N_surv`:
+    Summing the scaled Fejér majorant over any finite set `A` of parity vectors
+    with non-negative weights `w(p) ≥ 0` strictly bounds the weighted count of
+    survivors landing inside the target interval `S`. -/
+theorem survivor_count_le_fejer_sum {α : Type*} [DecidableEq α]
+    (A : Finset α) (S : Finset α) (w M : α → ℝ)
+    (hw : ∀ p ∈ A, 0 ≤ w p)
+    (hM_nonneg : ∀ p ∈ A, 0 ≤ M p)
+    (hM_major : ∀ p ∈ A, p ∈ S → 1 ≤ M p) :
+    ∑ p ∈ A with p ∈ S, w p ≤ ∑ p ∈ A, w p * M p := by
+  calc
+    ∑ p ∈ A with p ∈ S, w p
+      ≤ ∑ p ∈ A with p ∈ S, w p * M p := by
+        apply Finset.sum_le_sum
+        intro p hp
+        have hpA : p ∈ A := (Finset.mem_filter.mp hp).1
+        have hpS : p ∈ S := (Finset.mem_filter.mp hp).2
+        calc
+          w p = w p * 1 := (mul_one (w p)).symm
+          _ ≤ w p * M p := mul_le_mul_of_nonneg_left (hM_major p hpA hpS) (hw p hpA)
+    _ ≤ ∑ p ∈ A, w p * M p := by
+        apply Finset.sum_filter_le_sum_of_nonneg
+        intro p hp
+        exact mul_nonneg (hw p hp) (hM_nonneg p hp)
