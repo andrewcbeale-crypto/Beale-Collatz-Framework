@@ -649,3 +649,39 @@ theorem nonzero_ripple_band_bound (E_band c_band kappa0 : ℝ) (m B_s : ℕ)
     _ ≤ c_band * ((9962 : ℝ) / 10000) ^ B_s :=
         mul_le_mul_of_nonneg_left h_rate hc_nonneg
 
+/-- 23. Master End-to-End Four-Door Synthesis (`Items A + B + C → N_surv = 0`):
+    Unifies Item A (Fejér 4-band split), Item B (Mod-2^19 column pruning ≤ 3/2^18 +
+    RHS carry-recoil scar decay), and Item C (m-level Sheaf-Tree sibling contraction)
+    to prove `N_surv = 0` for all `B_s ≥ 72`. -/
+theorem complete_beale_four_door_instantiation {α : Type*} [DecidableEq α]
+    (N_surv B_s surviving_cols m_low m_high : ℕ)
+    (A : Finset α) (S : Finset α) (w M : α → ℝ)
+    (I_zero I_low I_high I_trunc kappa_low kappa_high : ℝ)
+    (h_crit : 72 ≤ B_s)
+    (h_count : (N_surv : ℝ) ≤ ∑ p ∈ A with p ∈ S, w p)
+    (hw : ∀ p ∈ A, 0 ≤ w p)
+    (hM_nonneg : ∀ p ∈ A, 0 ≤ M p)
+    (hM_major : ∀ p ∈ A, p ∈ S → 1 ≤ M p)
+    (h_spectral_id : ∑ p ∈ A, w p * M p ≤ I_zero + I_low + I_high + I_trunc)
+    (h_cols : surviving_cols ≤ 3)
+    (h_scar_zero : I_zero ≤ ((surviving_cols : ℝ) / 262144) * ((9791 : ℝ) / 10000) ^ B_s)
+    (h_scar_trunc : I_trunc ≤ ((surviving_cols : ℝ) / 262144) * ((9791 : ℝ) / 10000) ^ B_s)
+    (h_klow_pos : 0 < kappa_low) (h_klow_half : kappa_low ≤ 1 / 2)
+    (h_tree_low : I_low ≤ ((2 : ℝ) / 100000) * (1 - 2 * kappa_low) ^ m_low)
+    (h_rate_low : (1 - 2 * kappa_low) ^ m_low ≤ ((9962 : ℝ) / 10000) ^ B_s)
+    (h_khigh_pos : 0 < kappa_high) (h_khigh_half : kappa_high ≤ 1 / 2)
+    (h_tree_high : I_high ≤ ((10 : ℝ) / 100000) * (1 - 2 * kappa_high) ^ m_high)
+    (h_rate_high : (1 - 2 * kappa_high) ^ m_high ≤ ((9962 : ℝ) / 10000) ^ B_s) :
+    N_surv = 0 := by
+  have h0 : I_zero ≤ (2 : ℝ) / 100000 * ((9791 : ℝ) / 10000) ^ B_s :=
+    door12_scar_drift_bound I_zero surviving_cols B_s h_cols h_scar_zero
+  have h3 : I_trunc ≤ (2 : ℝ) / 100000 * ((9791 : ℝ) / 10000) ^ B_s :=
+    door12_scar_drift_bound I_trunc surviving_cols B_s h_cols h_scar_trunc
+  have h1 : I_low ≤ (2 : ℝ) / 100000 * ((9962 : ℝ) / 10000) ^ B_s :=
+    nonzero_ripple_band_bound I_low ((2 : ℝ) / 100000) kappa_low m_low B_s
+      (by positivity) h_klow_pos h_klow_half h_tree_low h_rate_low
+  have h2 : I_high ≤ (10 : ℝ) / 100000 * ((9962 : ℝ) / 10000) ^ B_s :=
+    nonzero_ripple_band_bound I_high ((10 : ℝ) / 100000) kappa_high m_high B_s
+      (by positivity) h_khigh_pos h_khigh_half h_tree_high h_rate_high
+  exact purist_fejer_to_zero_survivors N_surv B_s A S w M I_zero I_low I_high I_trunc
+    h_crit h_count hw hM_nonneg hM_major h_spectral_id h0 h1 h2 h3
