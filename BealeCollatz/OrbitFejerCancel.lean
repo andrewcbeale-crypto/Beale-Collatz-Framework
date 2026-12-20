@@ -390,3 +390,28 @@ theorem master_no_ghosts_from_spectral_bound {N_surv B_s : ℕ}
   obtain ⟨h_surv, h_env⟩ := fejer_spectral_envelope_bridge D
   exact unconditional_no_ghosts_above_72 N_surv B_s
     (D.E_zero + D.E_low + D.E_high + D.E_trunc) h_crit h_surv h_env
+
+    /-- 10. Pillar 1A — Fejér Kernel Non-Negativity (Purist Squared-Norm Identity):
+    Defined via the normalized squared norm of the Dirichlet geometric sum
+    `K_H(θ) = (1 / H) * ‖∑ m ∈ Finset.range H, exp (i * m * θ)‖^2`,
+    the Fejér kernel is identically non-negative for every real phase `θ` and `H ≥ 1`. -/
+noncomputable def fejerKernel (H : ℕ) (θ : ℝ) : ℝ :=
+  ((1 : ℝ) / (H : ℝ)) *
+    ‖∑ m ∈ Finset.range H, Complex.exp (Complex.I * (m : ℂ) * (θ : ℂ))‖ ^ 2
+
+theorem fejerKernel_nonneg (H : ℕ) (θ : ℝ) :
+    0 ≤ fejerKernel H θ := by
+  unfold fejerKernel
+  positivity
+
+/-- 11. Pillar 1B — Fejér Kernel Peak Normalization at Zero Frequency (`θ = 0`):
+    At `θ = 0`, each exponential term equals `1`, giving `fejerKernel H 0 = H` for `H ≥ 1`. -/
+theorem fejerKernel_at_zero (H : ℕ) (hH : 1 ≤ H) :
+    fejerKernel H 0 = (H : ℝ) := by
+  unfold fejerKernel
+  simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, Finset.sum_const,
+    Finset.card_range, nsmul_eq_mul, mul_one]
+  rw [Complex.norm_natCast, sq]
+  have hH_ne : (H : ℝ) ≠ 0 := by positivity
+  field_simp [hH_ne]
+
