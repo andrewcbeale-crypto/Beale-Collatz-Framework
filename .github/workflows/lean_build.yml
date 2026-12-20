@@ -40,4 +40,3 @@ jobs:
 lake exe lean4checker BealeCollatzLemmas
 lake exe lean4checker BealeCollatz
 lake exe lean4checker BealeFramework_v4_1_3
-         
