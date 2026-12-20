@@ -349,3 +349,78 @@ theorem theorem_73_paired_swap_exact_shift (pref suff : List ℕ) :
     have h_pow : 2 ^ (sumP pref + 1) = 2 ^ sumP pref * 2 := by ring
     rw [h_pow]
     ring
+    /-- Single compressed upward step `C_up(x) = (3x + 1) / 2`. -/
+def climbStep (x : ℕ) : ℕ :=
+  (3 * x + 1) / 2
+
+/-- Iterated compressed climb `C_up^{(k)}(x)`. -/
+def climbIter : ℕ → ℕ → ℕ
+  | x, 0 => x
+  | x, k + 1 => climbIter (climbStep x) k
+
+theorem climbStep_mersenne_block (M k : ℕ) (hM : 1 ≤ M) :
+    climbStep (M * 2 ^ (k + 1) - 1) = (3 * M) * 2 ^ k - 1 := by
+  unfold climbStep
+  have h_pos : 1 ≤ M * 2 ^ (k + 1) := by
+    have : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow (k + 1) 2 (by decide)
+    nlinarith
+  have h_pow : 2 ^ (k + 1) = 2 ^ k * 2 := pow_succ 2 k
+  have h_lin : 3 * (M * 2 ^ (k + 1) - 1) + 1 = ((3 * M) * 2 ^ k - 1) * 2 + 1 := by
+    have h_m3 : 1 ≤ (3 * M) * 2 ^ k := by
+      have : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
+      nlinarith
+    zify [h_pos, h_m3]
+    rw [h_pow]
+    ring
+  rw [h_lin]
+  omega
+
+/-- **Beale Theorem 74 (Exact Single-Block Climb Peak Formula)**:
+    For any starting integer `x_0 = (r + 1) * 2^n - 1` with `n` trailing `1`-bits,
+    after `k ≤ n` compressed upward steps:
+    `climbIter ((r + 1) * 2^n - 1) k = 3^k * (r + 1) * 2^(n - k) - 1`. -/
+theorem theorem_74_exact_single_block_climb (r n k : ℕ) (hk : k ≤ n) :
+    climbIter ((r + 1) * 2 ^ n - 1) k = 3 ^ k * (r + 1) * 2 ^ (n - k) - 1 := by
+  induction k generalizing r n with
+  | zero =>
+    simp [climbIter]
+  | succ k ih =>
+    have hn : 1 ≤ n := by omega
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+    have hkm : k ≤ m := by omega
+    simp only [climbIter]
+    rw [climbStep_mersenne_block (r + 1) m (by omega)]
+    have h_rew : 3 * (r + 1) * 2 ^ m - 1 = ((3 * r + 2) + 1) * 2 ^ m - 1 := by ring
+    rw [h_rew, ih (3 * r + 2) m hkm]
+    have h_sub : m + 1 - (k + 1) = m - k := Nat.succ_sub_succ m k
+    rw [h_sub]
+    have h_alg : 3 ^ k * (3 * r + 2 + 1) * 2 ^ (m - k) = 3 ^ (k + 1) * (r + 1) * 2 ^ (m - k) := by
+      rw [pow_succ']
+      ring
+    rw [h_alg]
+
+/-! ## Purist Axiom Audit (strictly `[propext, Classical.choice, Quot.sound]`) -/
+
+#print axioms theorem_54_exit_gate_shift
+#print axioms theorem_55_carry_bit_conservation
+#print axioms theorem_56_paired_swap_involution
+#print axioms theorem_57_single_step_sheaf_law
+#print axioms theorem_58_cylinder_descent_criterion
+#print axioms theorem_59_discrete_spectral_threshold
+#print axioms theorem_61_tribinic_unique
+#print axioms theorem_62_tribinic_carry_free
+#print axioms theorem_63_tribinic_climb_lock
+#print axioms theorem_64_six_adic_congruence_lock
+#print axioms corollary_65_six_adic_crt_uniqueness
+#print axioms theorem_66_purist_narrowed_global_closure
+#print axioms theorem_67_coprimality_erasure
+#print axioms theorem_68_perturbation_ceiling_71
+#print axioms theorem_69_no_self_multiple_jumps
+#print axioms theorem_70_trajectory_affine_identity
+#print axioms theorem_71_perturbation_bound_step
+#print axioms theorem_72_multi_step_sheaf_law
+#print axioms theorem_73_paired_swap_exact_shift
+#print axioms theorem_74_exact_single_block_climb
+
+end BealeCollatz.Theorems54to74
+
