@@ -486,7 +486,28 @@ theorem theorem_77_post_burnout_exit_residue (u n p_exit : ℕ)
   rw [pow_succ']
   ring
 
+/-- **Beale Theorem 78 (Post-Burnout `ℤ_2` Resonance Lock Under Minimal Exit `p_exit = 2`)**:
+    Suppose a maximal `n`-bit climb block (`x_0 = (2u + 1) * 2^n - 1`) exits with minimal
+    valuation `p_exit = 2` (`4 ∣ 3 * peak + 1`), and the resulting iterate `I_exit` immediately
+    starts a second climb block of at least `k` trailing `1`-bits (`2^k ∣ I_exit + 1`).
+    Then the upper seed `2u + 1` is rigidly locked modulo `2^{k + 2}`:
+    `3^{n + 1} * (2u + 1) ≡ 2 (mod 2^{k + 2})`. -/
+theorem theorem_78_post_burnout_resonance_lock (u n k : ℕ)
+    (hnext_climb : 2 ^ k ∣ stepWith (climbIter ((2 * u + 1) * 2 ^ n - 1) n) 2 + 1) :
+    2 ^ (k + 2) ∣ 3 ^ (n + 1) * (2 * u + 1) - 2 := by
+  have hdiv4 : 2 ^ 2 ∣ 3 * climbIter ((2 * u + 1) * 2 ^ n - 1) n + 1 := by
+    simpa using theorem_75_climb_burnout_even_exit u n
+  have hexit := theorem_77_post_burnout_exit_residue u n 2 hdiv4
+  rcases hnext_climb with ⟨M, hM⟩
+  refine ⟨M, ?_⟩
+  have hpow : 2 ^ (k + 2) = 4 * 2 ^ k := by
+    rw [pow_add]
+    ring
+  have h4 : (2 ^ 2 : ℕ) = 4 := by norm_num
+  rw [h4] at hexit
+  omega
+
 #print axioms theorem_75_climb_burnout_even_exit
 #print axioms theorem_76_climb_plus_exit_contraction
 #print axioms theorem_77_post_burnout_exit_residue
-
+#print axioms theorem_78_post_burnout_resonance_lock
