@@ -2,6 +2,7 @@ import Mathlib.Tactic
 import BealeCollatz.SixAdicQuota
 import BealeCollatz.HighMotifOrthogonality
 import BealeCollatz.VanDerCorputCrossBound
+import BealeCollatz.MasterBridgeClosure
 
 namespace BealeCollatz.MasterBridgeClosure
 
