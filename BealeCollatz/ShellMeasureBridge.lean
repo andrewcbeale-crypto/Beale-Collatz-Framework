@@ -1,7 +1,4 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Rat.Lemmas
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic
 
 namespace BealeCollatz.ShellMeasureBridge
 
