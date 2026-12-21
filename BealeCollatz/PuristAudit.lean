@@ -1,7 +1,7 @@
 import BealeCollatz.TrustedCore
 import BealeCollatz.OrbitFejerCancel
 import BealeFramework_v4_1_3
-import BealeCollatz.Theorems54to76
+
 import BealeCollatz.SixAdicQuota
 import BealeCollatz.HighMotifOrthogonality
 import BealeCollatz.VanDerCorputCrossBound
