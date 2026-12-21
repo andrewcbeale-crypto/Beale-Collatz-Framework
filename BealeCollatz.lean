@@ -2,3 +2,4 @@ import BealeCollatz.OrbitFejerCancel
 import BealeCollatz.TrustedCore
 import BealeCollatz.SixAdicQuota
 import BealeCollatz.HighMotifOrthogonality
+import BealeCollatz.VanDerCorputCrossBound
