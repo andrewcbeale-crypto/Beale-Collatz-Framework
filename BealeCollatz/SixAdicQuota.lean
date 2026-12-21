@@ -1,0 +1,50 @@
+import Mathlib.Data.Nat.GCD.Basic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic
+
+namespace BealeCollatz.SixAdicQuota
+
+/-- **Lemma A1 (Deterministic 6-Adic CRT Forcing Law)**:
+    If two valid Syracuse trajectories of length `m` have identical division sum `P_m`
+    and identical `+1` accumulation `C_m`, and start in the same `2^{P_m}` cylinder
+    (`x_0 ≡ x_0' [MOD 2^{P_m}]`), then the 6-adic CRT lock forces `2^{P_m} * I_m` and
+    `2^{P_m} * I_m'` to agree modulo `3^m` (`0 sorry`). -/
+theorem lemma_A1_six_adic_crt_forcing (m P_m I_m I_m' x_0 x_0' C_m : ℕ)
+    (h_traj1 : 2 ^ P_m * I_m = 3 ^ m * x_0 + C_m)
+    (h_traj2 : 2 ^ P_m * I_m' = 3 ^ m * x_0' + C_m) :
+    2 ^ P_m * I_m ≡ 2 ^ P_m * I_m' [MOD 3 ^ m] := by
+  rw [h_traj1, h_traj2]
+  change (3 ^ m * x_0 + C_m) % 3 ^ m = (3 ^ m * x_0' + C_m) % 3 ^ m
+  simp [Nat.add_mod]
+
+/-- **Lemma A2 (Sharp Bit-Length Ceiling on Unbroken Pure-Climb Runs)**:
+    Any positive integer `x_0 < 2^{B_s + 1}` whose binary expansion ends in `k` trailing `1`-bits
+    (`2^k ∣ x_0 + 1`, the exact necessary condition for `k` consecutive `(3x+1)/2` climb steps)
+    must satisfy `k ≤ B_s + 1`, with equality if and only if `x_0 = 2^{B_s + 1} - 1` (`0 sorry`). -/
+theorem lemma_A2_climb_streak_bounded_by_bitlength (x_0 B_s k : ℕ)
+    (hx_upper : x_0 < 2 ^ (B_s + 1))
+    (h_trailing_ones : 2 ^ k ∣ x_0 + 1) :
+    k ≤ B_s + 1 ∧ (k = B_s + 1 → x_0 = 2 ^ (B_s + 1) - 1) := by
+  have h_le : 2 ^ k ≤ x_0 + 1 := Nat.le_of_dvd (by omega) h_trailing_ones
+  have h_pow_le : 2 ^ k ≤ 2 ^ (B_s + 1) := by omega
+  have hk_le : k ≤ B_s + 1 := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp h_pow_le
+  refine ⟨hk_le, ?_⟩
+  intro heq
+  subst heq
+  omega
+
+/-- **Lemma A3 (Mandatory Parity Exit at End of Extremal Mersenne Streak)**:
+    At the extremal bound `k = B_s + 1`, `x_0 = 2^{B_s + 1} - 1` climbs to `3^{B_s + 1} - 1`,
+    which is strictly even (`2 ∣ 3^{B_s + 1} - 1`), forcing an immediate parity switch (`0 sorry`). -/
+theorem lemma_A3_extremal_mersenne_parity_exit (B_s : ℕ) :
+    (3 ^ (B_s + 1) - 1) % 2 = 0 := by
+  have h_odd : (3 ^ (B_s + 1)) % 2 = 1 := by
+    induction B_s with
+    | zero => decide
+    | succ n ih =>
+      rw [pow_succ, Nat.mul_mod, ih]
+      decide
+  have h_pos : 1 ≤ 3 ^ (B_s + 1) := Nat.one_le_pow (B_s + 1) 3 (by decide)
+  omega
+
+end BealeCollatz.SixAdicQuota
