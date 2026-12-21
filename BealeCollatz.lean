@@ -3,3 +3,4 @@ import BealeCollatz.TrustedCore
 import BealeCollatz.SixAdicQuota
 import BealeCollatz.HighMotifOrthogonality
 import BealeCollatz.VanDerCorputCrossBound
+import BealeCollatz.MasterBridgeClosure
