@@ -5,3 +5,4 @@ import BealeCollatz.HighMotifOrthogonality
 import BealeCollatz.VanDerCorputCrossBound
 import BealeCollatz.MasterBridgeClosure
 import BealeCollatz.SandboxExtensions
+import BealeCollatz.ShellCrossDecomposition
