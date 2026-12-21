@@ -67,37 +67,9 @@ theorem rawSurvivorCount_eq_zero_of_four_slice_bounds
     norm_num
   linarith
 
-/-- **Bridge Lemma 4 (Indicator Majorization Sum Inequality)**:
-    Proves the foundational sum bound: if every surviving integer `x ∈ J_{B_s}`
-    has a weight `w x ≥ 1` and every non-surviving integer has `w x ≥ 0`, then
-    `rawSurvivorCount B_s survives ≤ ∑ x ∈ dyadicShell B_s, w x`. -/
-theorem rawSurvivorCount_le_weight_sum
-    (B_s : ℕ) (survives : ℕ → Prop) [DecidablePred survives]
-    (w : ℕ → ℚ)
-    (h_nonneg : ∀ x ∈ dyadicShell B_s, 0 ≤ w x)
-    (h_one_on_surv : ∀ x ∈ dyadicShell B_s, survives x → 1 ≤ w x) :
-    ((rawSurvivorCount B_s survives : ℕ) : ℚ) ≤ ∑ x ∈ dyadicShell B_s, w x := by
-  unfold rawSurvivorCount
-  have h_card : (((dyadicShell B_s).filter survives).card : ℚ) =
-      ∑ x ∈ (dyadicShell B_s).filter survives, (1 : ℚ) := by
-    simp
-  rw [h_card]
-  calc
-    ∑ x ∈ (dyadicShell B_s).filter survives, (1 : ℚ)
-        ≤ ∑ x ∈ (dyadicShell B_s).filter survives, w x := by
-          apply Finset.sum_le_sum
-          intro x hx
-          rw [Finset.mem_filter] at hx
-          exact h_one_on_surv x hx.1 hx.2
-    _ ≤ ∑ x ∈ dyadicShell B_s, w x := by
-         refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (Finset.filter_subset _ _)
-       intro x hx _
-       exact h_nonneg x hx
-
 -- Purist Axiom Checks
 #print axioms rawSurvivorCount_le_abs_budget
 #print axioms rawSurvivorCount_eq_zero_of_budget_lt_one
 #print axioms rawSurvivorCount_eq_zero_of_four_slice_bounds
-#print axioms rawSurvivorCount_le_weight_sum
 
 end BealeCollatz.ShellMeasureBridge
