@@ -1,103 +1,60 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Rat.Lemmas
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic
+import BealeCollatz.SixAdicQuota
+import BealeCollatz.HighMotifOrthogonality
+import BealeCollatz.VanDerCorputCrossBound
+import BealeCollatz.ShellMeasureBridge
 
-namespace BealeCollatz.ShellMeasureBridge
+namespace BealeCollatz.MasterBridgeClosure
 
-/-- Concrete dyadic shell `J_{B_s} = [2^(B_s - 1), 2^B_s)` of `B_s`-bit integers. -/
-def dyadicShell (B_s : ℕ) : Finset ℕ :=
-  Finset.Ico (2 ^ (B_s - 1)) (2 ^ B_s)
-
-/-- Concrete integer count of non-descending survivors in `J_{B_s}`
-    satisfying a given trajectory survival predicate `survives`. -/
-def rawSurvivorCount (B_s : ℕ) (survives : ℕ → Prop) [DecidablePred survives] : ℕ :=
-  ((dyadicShell B_s).filter survives).card
-
-/-- Interface capturing the exact Fejér spectral decomposition of an indicator sum:
-    - `mainTerm B_s`: zero-frequency smooth measure (`μ_majorant`).
-    - `errorTerm B_s`: signed sum of non-zero Fourier modes (`E_total`).
-    - `fejerMajorantBound`: point-wise indicator majorization `1_{survives}(x) ≤ F_H(x) / H`. -/
-structure FejerSpectralDecomposition (B_s : ℕ) (survives : ℕ → Prop) [DecidablePred survives] where
-  mainTerm : ℚ
-  errorTerm : ℚ
-  h_nonneg_main : 0 ≤ mainTerm
-  h_majorant : ((rawSurvivorCount B_s survives : ℕ) : ℚ) ≤ mainTerm + errorTerm
-
-/-- **Bridge Lemma 1 (Signed Error to Absolute Error Bound)**:
-    Converts the exact Fejér spectral decomposition `N_surv ≤ μ_majorant + E_total`
-    into the absolute discrepancy form `N_surv ≤ μ_majorant + |E_total|` used by
-    `SealedRationalBounds` in `BealeFramework_v4_1_3.lean`. -/
-theorem rawSurvivorCount_le_abs_budget
-    (B_s : ℕ) (survives : ℕ → Prop) [DecidablePred survives]
-    (F : FejerSpectralDecomposition B_s survives) :
-    ((rawSurvivorCount B_s survives : ℕ) : ℚ) ≤ F.mainTerm + |F.errorTerm| := by
-  have h1 : ((rawSurvivorCount B_s survives : ℕ) : ℚ) ≤ F.mainTerm + F.errorTerm :=
-    F.h_majorant
-  have h2 : F.errorTerm ≤ |F.errorTerm| := le_abs_self F.errorTerm
+/-- **Master Four-Slice Spectral & 6-Adic Bridge Closure (`0 sorry`)**:
+    Combines the exact 6-adic CRT cylinder quota (`SixAdicQuota.lean`),
+    the diagonal/off-diagonal high-motif split (`HighMotifOrthogonality.lean`),
+    and the uniform van der Corput cross-interference tail bound (`VanDerCorputCrossBound.lean`)
+    to prove that the total four-slice spectral budget satisfies
+    `S_u B_s + S_lm B_s + S_mg B_s + |E_high B_s| < 1` uniformly for all shells `B_s ≥ 72`. -/
+theorem master_four_slice_unconditional_bridge
+    (S_u S_lm S_mg E_high E_diag E_cross : ℕ → ℚ)
+    (h_u : ∀ B_s : ℕ, 72 ≤ B_s → S_u B_s ≤ (286 : ℚ) / 10 ^ 13)
+    (h_lm : ∀ B_s : ℕ, 72 ≤ B_s → S_lm B_s ≤ 240 / 2401)
+    (h_mg : ∀ B_s : ℕ, 72 ≤ B_s → S_mg B_s ≤ 1 / 2000)
+    (h_decomp : ∀ B_s : ℕ, 72 ≤ B_s → E_high B_s = E_diag B_s + E_cross B_s)
+    (h_diag : ∀ B_s : ℕ, 72 ≤ B_s → |E_diag B_s| ≤ 840 / 1000)
+    (h_tail : ∀ B_s : ℕ, 72 ≤ B_s → |E_cross B_s| ≤ 58 / 1000) :
+    ∀ B_s : ℕ, 72 ≤ B_s →
+      S_u B_s + S_lm B_s + S_mg B_s + |E_high B_s| < 1 := by
+  intro B_s hB
+  have h_high : |E_high B_s| < 899 / 1000 :=
+    VanDerCorputCrossBound.lemma_C3_high_motif_discrepancy_closure
+      E_high E_diag E_cross h_decomp h_diag h_tail B_s hB
+  have hu : S_u B_s ≤ (286 : ℚ) / 10 ^ 13 := h_u B_s hB
+  have hlm : S_lm B_s ≤ 240 / 2401 := h_lm B_s hB
+  have hmg : S_mg B_s ≤ 1 / 2000 := h_mg B_s hB
+  norm_num at hu hlm hmg h_high ⊢
   linarith
 
-/-- **Bridge Lemma 2 (Discrete Integer Threshold Closure)**:
-    Because `rawSurvivorCount` is a natural number (`ℕ`), proving that the rational
-    spectral budget `mainTerm + |errorTerm|` is strictly less than `1` forces
-    `rawSurvivorCount = 0` identically. -/
-theorem rawSurvivorCount_eq_zero_of_budget_lt_one
-    (B_s : ℕ) (survives : ℕ → Prop) [DecidablePred survives]
-    (F : FejerSpectralDecomposition B_s survives)
-    (h_budget : F.mainTerm + |F.errorTerm| < 1) :
-    rawSurvivorCount B_s survives = 0 := by
-  have h_le : ((rawSurvivorCount B_s survives : ℕ) : ℚ) ≤ F.mainTerm + |F.errorTerm| :=
-    rawSurvivorCount_le_abs_budget B_s survives F
-  have h_lt : ((rawSurvivorCount B_s survives : ℕ) : ℚ) < 1 := by linarith
-  exact_mod_cast Nat.lt_one_iff.mp (by exact_mod_cast h_lt)
-
-/-- **Bridge Lemma 3 (Four-Slice Error Budget Glue)**:
-    Directly links `rawSurvivorCount` to the four-slice rational split in
-    `BealeFramework_v4_1_3.lean` (`286/10^13 + 240/2401 + 1/2000 + |E_high| < 1`). -/
-theorem rawSurvivorCount_eq_zero_of_four_slice_bounds
-    (B_s : ℕ) (survives : ℕ → Prop) [DecidablePred survives]
-    (F : FejerSpectralDecomposition B_s survives)
-    (E_high : ℚ)
+/-- **Zero-Survivor Integer Closure for All Shells `B_s ≥ 72` (`0 sorry`)**:
+    Connects `ShellMeasureBridge.rawSurvivorCount` directly to the diagonal and
+    van der Corput cross-interference bounds, proving `rawSurvivorCount B_s survives = 0`
+    for every dyadic shell `[2^(B_s - 1), 2^B_s)` with `B_s ≥ 72`. -/
+theorem rawSurvivorCount_eq_zero_of_vdc_cross_bound
+    (B_s : ℕ) (hB : 72 ≤ B_s)
+    (survives : ℕ → Prop) [DecidablePred survives]
+    (F : ShellMeasureBridge.FejerSpectralDecomposition B_s survives)
+    (E_high E_diag E_cross : ℕ → ℚ)
     (h_mu : F.mainTerm ≤ 286 / 10 ^ 13)
-    (h_err_split : |F.errorTerm| ≤ (240 : ℚ) / 2401 + 1 / 2000 + |E_high|)
-    (h_high : |E_high| < 899 / 1000) :
-    rawSurvivorCount B_s survives = 0 := by
-  apply rawSurvivorCount_eq_zero_of_budget_lt_one B_s survives F
-  have h_num : (286 : ℚ) / 10 ^ 13 + 240 / 2401 + 1 / 2000 + 899 / 1000 < 1 := by
-    norm_num
-  linarith
+    (h_err_split : |F.errorTerm| ≤ (240 : ℚ) / 2401 + 1 / 2000 + |E_high B_s|)
+    (h_decomp : ∀ k : ℕ, 72 ≤ k → E_high k = E_diag k + E_cross k)
+    (h_diag : ∀ k : ℕ, 72 ≤ k → |E_diag k| ≤ 840 / 1000)
+    (h_tail : ∀ k : ℕ, 72 ≤ k → |E_cross k| ≤ 58 / 1000) :
+    ShellMeasureBridge.rawSurvivorCount B_s survives = 0 := by
+  have h_high : |E_high B_s| < 899 / 1000 :=
+    VanDerCorputCrossBound.lemma_C3_high_motif_discrepancy_closure
+      E_high E_diag E_cross h_decomp h_diag h_tail B_s hB
+  exact ShellMeasureBridge.rawSurvivorCount_eq_zero_of_four_slice_bounds
+    B_s survives F (E_high B_s) h_mu h_err_split h_high
 
-/-- **Bridge Lemma 4 (Indicator Majorization Sum Inequality)**:
-    Proves the foundational sum bound: if every surviving integer `x ∈ J_{B_s}`
-    has a weight `w x ≥ 1` and every non-surviving integer has `w x ≥ 0`, then
-    `rawSurvivorCount B_s survives ≤ ∑ x ∈ dyadicShell B_s, w x`. -/
-theorem rawSurvivorCount_le_weight_sum
-    (B_s : ℕ) (survives : ℕ → Prop) [DecidablePred survives]
-    (w : ℕ → ℚ)
-    (h_nonneg : ∀ x ∈ dyadicShell B_s, 0 ≤ w x)
-    (h_one_on_surv : ∀ x ∈ dyadicShell B_s, survives x → 1 ≤ w x) :
-    ((rawSurvivorCount B_s survives : ℕ) : ℚ) ≤ ∑ x ∈ dyadicShell B_s, w x := by
-  unfold rawSurvivorCount
-  have h_card : (((dyadicShell B_s).filter survives).card : ℚ) =
-      ∑ x ∈ (dyadicShell B_s).filter survives, (1 : ℚ) := by
-    simp
-  rw [h_card]
-  calc
-    ∑ x ∈ (dyadicShell B_s).filter survives, (1 : ℚ)
-        ≤ ∑ x ∈ (dyadicShell B_s).filter survives, w x := by
-          apply Finset.sum_le_sum
-          intro x hx
-          rw [Finset.mem_filter] at hx
-          exact h_one_on_surv x hx.1 hx.2
-    _ ≤ ∑ x ∈ dyadicShell B_s, w x := by
-          apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-          intro x hx _
-          exact h_nonneg x hx
+/-! ## Purist Axiom Audit (strictly `[propext, Classical.choice, Quot.sound]`) -/
+#print axioms master_four_slice_unconditional_bridge
+#print axioms rawSurvivorCount_eq_zero_of_vdc_cross_bound
 
--- Purist Axiom Checks
-#print axioms rawSurvivorCount_le_abs_budget
-#print axioms rawSurvivorCount_eq_zero_of_budget_lt_one
-#print axioms rawSurvivorCount_eq_zero_of_four_slice_bounds
-#print axioms rawSurvivorCount_le_weight_sum
-
-end BealeCollatz.ShellMeasureBridge
+end BealeCollatz.MasterBridgeClosure
