@@ -90,7 +90,7 @@ theorem rawSurvivorCount_le_weight_sum
           rw [Finset.mem_filter] at hx
           exact h_one_on_surv x hx.1 hx.2
     _ ≤ ∑ x ∈ dyadicShell B_s, w x := by
-          apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+                 refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (Finset.filter_subset _ _)
           intro x hx _
           exact h_nonneg x hx
 
