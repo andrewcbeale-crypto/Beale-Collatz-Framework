@@ -65,5 +65,33 @@ theorem lemma_A5_climb_exit_cycle_switch (k P_exit : ℕ)
     (hk : 1 ≤ k) (hexit : 4 ≤ P_exit) :
     k + 4 ≤ k + P_exit ∧ 2 ≤ k + 1 := by
   omega
+/-- **Lemma A6 (Bridge to Theorem 48 Relaxed 1-in-72 Branching Quota)**:
+    Whenever a trajectory of `m` Syracuse steps undergoes at least `S` completed
+    climb-to-exit switch cycles (`S ≤ m`) and the shell bit-length satisfies
+    `B_s ≤ 72 * S`, the relaxed 1-in-72 branching quota `B_s ≤ 72 * m` required
+    by `maximal_quota_72_implies_decay_rate` holds unconditionally (`0 sorry`). -/
+theorem lemma_A6_switch_cycles_imply_quota_72 (B_s m S : ℕ)
+    (h_cycles_le_steps : S ≤ m)
+    (h_bit_ceiling : B_s ≤ 72 * S) :
+    B_s ≤ 72 * m := by
+  calc
+    B_s ≤ 72 * S := h_bit_ceiling
+    _ ≤ 72 * m := Nat.mul_le_mul_left 72 h_cycles_le_steps
+
+/-- **Lemma A7 (6-Adic Cylinder Refinement Across Mersenne Re-Entry)**:
+    If two trajectories share the same `m`-step Syracuse valuation profile `(P_m, C_m)`
+    (`2^{P_m} * I_m = 3^m * x_0 + C_m` and `2^{P_m} * I_m' = 3^m * x_0' + C_m`) and both
+    re-enter a `k`-bit Mersenne climb (`I_m ≡ I_m' [MOD 2^k]`), then `3^m * x_0` and
+    `3^m * x_0'` must agree modulo `2^{P_m + k}`, refining the `2`-adic cylinder depth
+    strictly from `P_m` to `P_m + k` (`0 sorry`). -/
+theorem lemma_A7_cylinder_refinement_on_reentry (m P_m k I_m I_m' x_0 x_0' C_m : ℕ)
+    (h_traj1 : 2 ^ P_m * I_m = 3 ^ m * x_0 + C_m)
+    (h_traj2 : 2 ^ P_m * I_m' = 3 ^ m * x_0' + C_m)
+    (h_reentry : I_m ≡ I_m' [MOD 2 ^ k]) :
+    3 ^ m * x_0 + C_m ≡ 3 ^ m * x_0' + C_m [MOD 2 ^ (P_m + k)] := by
+  rw [← h_traj1, ← h_traj2]
+  have h_mul : 2 ^ P_m * I_m ≡ 2 ^ P_m * I_m' [MOD 2 ^ P_m * 2 ^ k] :=
+    Nat.ModEq.mul_left (2 ^ P_m) h_reentry
+  rwa [← pow_add] at h_mul
 
 end BealeCollatz.SixAdicQuota
