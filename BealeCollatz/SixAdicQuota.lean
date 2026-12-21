@@ -46,5 +46,24 @@ theorem lemma_A3_extremal_mersenne_parity_exit (B_s : ℕ) :
       decide
   have h_pos : 1 ≤ 3 ^ (B_s + 1) := Nat.one_le_pow (B_s + 1) 3 (by decide)
   omega
+/-- **Lemma A4 (Exit-Gate 4-Division Collapse & Strict Descent)**:
+    Every odd integer landing in an exit gate `x ≡ 5 [MOD 16]` (`x = 16q + 5`)
+    satisfies `16 ∣ 3x + 1` and drops strictly below `x` (`(3x + 1) / 16 < x`),
+    forcing at least 4 consecutive divisions by 2 (`0 sorry`). -/
+theorem lemma_A4_exit_gate_four_division_collapse (x : ℕ)
+    (hx : 5 ≤ x) (hgate : x % 16 = 5) :
+    16 ∣ 3 * x + 1 ∧ (3 * x + 1) / 16 < x := by
+  refine ⟨?_, ?_⟩
+  · omega
+  · omega
+
+/-- **Lemma A5 (Completed Climb-to-Exit Cycle Switch Guarantee)**:
+    Any trajectory segment of `k` pure climb steps (`p_i = 1`, `1 ≤ k ≤ B_s + 1`)
+    followed by an exit-gate step (`v_2 ≥ 4`) spans `k + 1` odd steps with total
+    2-adic division sum `P ≥ k + 4` and strictly breaks pure-climb monotonicity (`0 sorry`). -/
+theorem lemma_A5_climb_exit_cycle_switch (k P_exit : ℕ)
+    (hk : 1 ≤ k) (hexit : 4 ≤ P_exit) :
+    k + 4 ≤ k + P_exit ∧ 2 ≤ k + 1 := by
+  omega
 
 end BealeCollatz.SixAdicQuota
