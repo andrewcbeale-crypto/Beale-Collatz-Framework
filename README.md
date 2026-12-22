@@ -39,6 +39,15 @@ Machine-Checked Theorems (0 sorryAx, lean4checker-Verified)
 	• complete_beale_four_door_instantiation (Master Four-Door Synthesis): End-to-end theorem unifying Items A, B, and C to prove \(N_{\text{surv}} = 0\) for all bit-lengths \(B_s \ge 72\).
 	• mod2_19_odd_pool_exact, mod2_19_three_column_subset_bound, raw_pool_mod2_19_projection, concrete_fejer_majorant_wiring, strip_71_72_cylinder_certificate_closure, & global_collatz_closure_from_72_cutoff (Walls 2 & 3 Bridges): Exact modulo-2¹⁹ pool projection (≤ 3 out of 262,144), peak-normalized Fejér majorant wiring, and global descent closure combining the < 2⁷¹ frontier, \([2^{71}, 2^{72})\) cylinder certificate, and ≥ 72 zero-survivor theorem.
 • BealeFramework_v4_1_3.lean: Master conditional closure theorems and 65 verified framework lemmas.
+### Verification Chain & Scope (`B_crit = 72`)
+
+| Layer | Artifact | Method | Formal Scope & Dependencies |
+| :--- | :--- | :--- | :--- |
+| **1. Conditional Reduction & Sieve Soundness** | `BealeCollatz.lean`, `BealeFramework_v4_1_3.lean`, `AffineSieveSoundness.lean` | Lean 4 (`0 sorrys`, Purist Kernel Audit verified) | Machine-checked reduction to \(B_{\text{crit}} = 72\), plus formal algebraic soundness of \(2^k\) sieve descent and \(24\)-bit stride acceleration (`stride24_exact_formula`, `sieve_residue_strict_descent`). |
+| **2. Finite Strip \([2^{71}, 2^{72})\)** | `scripts/gpu_verify_71_72_purist68.py`, `certificates/gpu_strip_71_72/MANIFEST.json` | Exact 128-bit CUDA arithmetic (`mod 2^48` cylinder sieve + `24`-bit stride table) + CPU big-int witness audit | Verifies every surviving integer \(x_0 \in [2^{71}, 2^{72})\) satisfies \(\exists k \le 15000,\; T^k(x_0) < x_0 \lor T^k(x_0) < 2^{71}\) (conditional on the \(< 2^{71}\) baseline). |
+| **3. Baseline \([1, 2^{71})\)** | External literature bound | Barina (2025), *J. Supercomputing* | External verified convergence bound for all \(1 \le n < 2^{71}\). |
+
+Run `python scripts/audit_gpu_certificates.py` to verify the lookup tables, contiguous interval coverage, SHA256 digests, and CPU big-int witness checks.
 
 Exact Remaining Open Interface (Open Problem 5.15B)
 
