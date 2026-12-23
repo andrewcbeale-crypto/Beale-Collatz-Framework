@@ -1,0 +1,85 @@
+{
+  "chunk_id": 7220,
+  "b48_start": "0xf0d000000000000000",
+  "b48_end": "0xf0d400000000000000",
+  "num_surv48": 524791343,
+  "active_checks": 537386335232,
+  "failures": 0,
+  "elapsed_seconds": 319.41,
+  "sha256": "0b6b096e38098cbc6a7d11e155b1535683e146bc5d786cc981086e8a5ebc501a",
+  "top_witnesses": [
+    {
+      "x0_hex": "0xf0d104e5b8be9b889f",
+      "peak_hex": "0x1ed53f01f52002ae235733016f0",
+      "steps": 1169,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xf0d3f7e02dd6dff09f",
+      "peak_hex": "0x2e592f90d5c4d5238e8f9f98",
+      "steps": 1133,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xf0d2e7ec91826bf09f",
+      "peak_hex": "0x1d44a5830e84be7f09ff69708b88",
+      "steps": 1130,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xf0d22f387bcaebf09f",
+      "peak_hex": "0x1869cb2825ba13006bf97d95038",
+      "steps": 1112,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xf0d1069638f04bf09f",
+      "peak_hex": "0x8538962446d3dcfc2cf787dc0",
+      "steps": 1102,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xf0d060e46d98ebf09f",
+      "peak_hex": "0x240cf2bb4b09b4e93eade1cb8",
+      "steps": 1091,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xf0d2f7ab1029bff09f",
+      "peak_hex": "0x36b39bed1458117f97eae96d4f28",
+      "steps": 1086,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xf0d0fe8bf6dba3889f",
+      "peak_hex": "0x7daa88efec6927f621f4a8",
+      "steps": 1084,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xf0d12ba117f353889f",
+      "peak_hex": "0x9c17a814d6d47796c3d667cb30",
+      "steps": 1084,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xf0d3325d80983bf09f",
+      "peak_hex": "0x1e7b8f117cdd15e5beb2554b8",
+      "steps": 1076,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xf0d388626bc82bf09f",
+      "peak_hex": "0x429cfc98089a7aa48788d7e5277d58",
+      "steps": 1076,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xf0d019feffdf67f09f",
+      "peak_hex": "0x12bbe2b54d6255baefd6241d0",
+      "steps": 1073,
+      "cpu_verified": true
+    }
+  ],
+  "timestamp_utc": "2026-12-23T08:55:12.628859+00:00"
+}
