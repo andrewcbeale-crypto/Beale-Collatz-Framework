@@ -55,3 +55,18 @@ lake exe lean4checker BealeCollatzLemmas
 lake exe lean4checker BealeCollatz
 lake exe lean4checker BealeFramework_v4_1_3
 Use code with caution.
+
+## Computational Certificate Verification ($[2^{71}, 2^{72})$ Strip)
+
+- **Target Range:** Exhaustive verification of the $3$ surviving $\pmod{2^{18}}$ residue cylinders across $[2^{71}, 2^{72})$ partitioned into **8,192 deterministic chunks**.
+- **Archive & Merkle Root:** `[UPDATE FINAL MERKLE ROOT & CHUNK 8192 TIMESTAMP UPON COMPLETION]`
+- **Independent Audit Command:**
+```bash
+python scripts/audit_gpu_certificates.py
+```
+
+## Authorship & AI Assistance Disclosure
+
+The **Beale Framework**, along with all mathematical definitions, conjectures, theorems, proofs, Lean 4 formalizations, and computational verification architectures in this repository, is the sole original work of **Andy Beale** (Verwood, Dorset, England; conceived beginning 13 February 2024).
+
+During manuscript and code preparation, **Google Gemini** was utilized solely as an auxiliary technical tool for symbolic cross-checking, LaTeX typesetting, Lean 4 syntax structuring, and literature cross-referencing. Every mathematical argument, Lean proof, and computational certificate has been independently audited and verified by the author, who assumes full responsibility for the accuracy of this work.

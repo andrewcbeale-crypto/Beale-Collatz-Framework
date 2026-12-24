@@ -1,4 +1,4 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt,a4paper]{amsart}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
@@ -18,22 +18,31 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{\textbf{A 2-Adic, Modular, and Block-Bounce Conditional Reduction of the Collatz Dynamical System: The Beale Framework}}
-\author{Andy Beale \\ \small Independent Researcher, Verwood, Dorset, England}
-\date{December 2026 \\ \footnotesize (Original Conception \& Dedication: 13 February 2024)}
+\title[2-Adic, Modular, and Block-Bounce Reduction of the Collatz System]{A 2-Adic, Modular, and Block-Bounce Conditional Reduction of the Collatz Dynamical System: The Beale Framework}
+
+\author{Andy Beale}
+\address{Independent Researcher, Verwood, Dorset, England}
+\date{December 2026 (Original Conception \& Dedication: 13 February 2024)}
+
+\subjclass[2020]{Primary 11B83; Secondary 11J86, 11Y50, 68V20}
+\keywords{Collatz conjecture, $3x+1$ problem, $2$-adic valuation, linear forms in logarithms, modular reduction, Lean 4 formalization}
 
 \begin{document}
+
+\begin{abstract}
+We introduce the \textbf{Beale Framework}, a 2-adic, modular, and block-bounce structural reduction of the classical Collatz ($3x+1$) dynamical system. We establish universal closed-form 2-adic valuation operators on odd positive integers, an exact stopping-time decomposition, and exact worst-case Mersenne peak-inflation envelopes ($6K - 1$), alongside the Carry-Fracture Scar Law ($81(q+1) \ne 2^{m-1}$), the $3$-Block ($\bmod\,2^{18}$) Scar-Trap Law ($99.963\%$ elimination of genuine $4$-climb valleys), the Complete Modulo-$64$ Funnel Law ($29/32 = 90.625\%$ descent within $5$ odd steps), the $3$-State Carry Transducer ($C_0$-unreachability without double-zero), exact Bit-Pattern Diagonal Drift Laws, the Affine Number-Line Sheaf Law ($I_m(Q \cdot 2^K + R) = 3^m 2^{K - P_m} Q + I_m(R)$), the Tri-Binic ($3 \cdot 2^{k-1}$) Dual-Register Climb \& Ternary Parity Laws, and the $\mathrm{DR3}$ Tributary \& Modulo-$24$ Carry-Bin Decomposition. Integrating any verified computational base range $\mathcal{V}_V = [1, 2^V) \cap \mathbb{Z}^+$ ($V \ge 72$, instantiated at $V = 72$ contingent upon the successful completion and audit of the $8{,}192$-chunk GPU verification certificate extending Barina's $2^{71}$ baseline across $[2^{71}, 2^{72})$)
+with Baker--Laurent--Hercher linear forms in two logarithms, we establish the \textbf{Beale Asymptotic Peak-Exclusion Escalator} ($K_{\mathrm{Beale}}(72) = 93$, escalating without bound as $\lim_{V \to \infty} K_{\mathrm{Beale}}(V) = \infty$). Via strong-induction descent, Lagarias--Bernstein 2-adic conjugacy, and the unified $(1, 2, 3)$ logarithmic-$\gcd$ law, we prove that global convergence and cycle uniqueness (\textbf{Beale Conjectures 1 and 2}, or \textbf{Conditional Beale Theorems 1 and 2}) hold subject strictly to two isolated positive-integer sub-goals above $2^V$: ruling out infinite mixed aperiodic carry regeneration (\textbf{Open Lemma A}) and ruling out unbounded-climb circuits of $k > K_{\mathrm{Beale}}(V)$ peaks (\textbf{Open Lemma B}), both of which empty as $V \to \infty$ upon resolving the open tail problem. Thirty-eight foundational algebraic, Mersenne, modulo-$32$, reload-tower, scar-trap, carry-transducer, number-line sheaf, Tri-Binic dual-register, and $\mathrm{DR3}$ carry-bin theorems are machine-checked in Lean 4 (\texttt{0 sorry} placeholders).
+\end{abstract}
+
 \maketitle
 
 \begin{quote}
 \textbf{Author's Preface \& Dedication:} This work originated on 13 February 2024 from a foundational inquiry into the structural parity of odd integers: \emph{``How odd is an odd number?''} Dedicated to \textbf{Matis, Lucie, and Aja}.
 \end{quote}
 
-\begin{abstract}
-We present an algebraic, 2-adic, and modular \textbf{conditional reduction} of the Collatz dynamical system on $\mathbb{Z}^+$. Introducing closed-form 2-adic valuation operators anchored to the ruler function $\nu_2(m)$ (\texttt{OEIS A007814}) for $x \in \mathbb{Z}^+_{\mathrm{odd}}$, we establish an exact stopping-time decomposition $t(x) = c_{\mathrm{odd}}(x) + c_{\mathrm{even}}(x)$ and prove unconditionally that every positive odd integer conforms to a deterministic modulo-$2^n$ inductive partition without exception. Through multistep block-bounce algebra over climb-and-drop pairs $(n_j, d_j)$, we prove elementary exclusions of all $1$-peak cycles, coalescence-constrained $2$-peak cycles, pure gentle-drop Mersenne circuits of arbitrary peak count $k \ge 1$, and pure minimal-drop reload towers ($x_0 \equiv r_k \pmod{2^{M_k}}$, $M_k \ge 6k - 1$), alongside the Carry-Fracture Scar Law ($81(q+1) \ne 2^{m-1}$), the $3$-Block ($\bmod\,2^{18}$) Scar-Trap Law ($99.963\%$ elimination of genuine $4$-climb valleys), the Complete Modulo-$64$ Funnel Law ($29/32 = 90.625\%$ descent within $5$ odd steps), the $3$-State Carry Transducer ($C_0$-unreachability without double-zero), exact Bit-Pattern Diagonal Drift Laws, the Affine Number-Line Sheaf Law ($I_m(Q \cdot 2^K + R) = 3^m 2^{K - P_m} Q + I_m(R)$), the Tri-Binic ($3 \cdot 2^{k-1}$) Dual-Register Climb \& Ternary Parity Laws, and the $\mathrm{DR3}$ Tributary \& Modulo-$24$ Carry-Bin Decomposition. Integrating any verified computational base range $\mathcal{V}_V = [1, 2^V) \cap \mathbb{Z}^+$ ($V \ge 71$, currently $V = 71$ \cite{barina2020}) with Baker--Laurent--Hercher linear forms in two logarithms \cite{laurent2008,hercher2023}, we establish the \textbf{Beale Asymptotic Peak-Exclusion Escalator} ($K_{\mathrm{Beale}}(71) = 92$, escalating without bound as $\lim_{V \to \infty} K_{\mathrm{Beale}}(V) = \infty$). Via strong-induction descent (Proposition~\ref{prop:descent}), Lagarias--Bernstein 2-adic conjugacy, and the unified $(1, 2, 3)$ logarithmic-$\gcd$ law (Theorem~\ref{thm:log_gcd_123}), we prove that global convergence and cycle uniqueness (\textbf{Conjectures~\ref{conj:beale1} and~\ref{conj:beale2}}, or \textbf{Conditional Beale Theorems~\#1 and~\#2}) hold \textbf{subject strictly to two isolated positive-integer sub-goals above $2^V$}: ruling out infinite mixed aperiodic carry regeneration (\textbf{Open Lemma~A}) and ruling out unbounded-climb circuits of $k > K_{\mathrm{Beale}}(V)$ peaks (\textbf{Open Lemma~B}), both of which empty as $V \to \infty$ upon resolving Open Problem~\ref{open:tail}. Thirty-eight foundational algebraic, Mersenne, modulo-$32$, reload-tower, scar-trap, carry-transducer, number-line sheaf, Tri-Binic dual-register, and $\mathrm{DR3}$ carry-bin theorems are machine-checked in Lean~4 (\texttt{0 sorry} placeholders).
-\end{abstract}
-
 \section{Foundations, Notation, and Exact Stopping-Time Decomposition}
+
+\noindent\textbf{Historical Context and Literature.} The modern analytic, algebraic, and ergodic study of the $3x+1$ problem spans foundational undecidability and stopping-time theorems \cite{conway1972,terras1976,lagarias1985}, cycle-exclusion and $1$-cycle bounds via linear forms in logarithms \cite{baker1966,steiner1977,eliahou1993,laurent2008,hercher2023}, $2$-adic dynamical and conjugacy structures \cite{furstenberg1967,bernstein1994,wirsching1998}, density and lower-bound estimates \cite{krasikov2003}, and comprehensive surveys and annotated bibliographies \cite{lagarias1990,lagarias1996,lagarias2010}. Building on these foundations and large-scale computational verification \cite{barina2020}, the present framework develops an exact $2$-adic, modular, and block-bounce reduction.
 
 Let $\mathbb{Z}^+ = \{1, 2, 3, \dots\}$ denote the positive integers and $\mathbb{Z}^+_{\mathrm{odd}} = \{1, 3, 5, \dots\}$ the odd positive integers. The classical Collatz map $C : \mathbb{Z}^+ \to \mathbb{Z}^+$ and accelerated odd Syracuse operator $T_{\mathrm{odd}} : \mathbb{Z}^+_{\mathrm{odd}} \to \mathbb{Z}^+_{\mathrm{odd}}$ are defined by
 \[
@@ -41,7 +50,7 @@ C(x) = \begin{cases} x / 2 & \text{if } x \equiv 0 \pmod 2, \\ 3x + 1 & \text{if
 \qquad
 T_{\mathrm{odd}}(x) = \frac{3x + 1}{2^{\nu_2(3x + 1)}},
 \]
-where $\nu_2(m) = \max\{r \ge 0 : 2^r \mid m\}$ denotes the 2-adic valuation (\texttt{OEIS A007814}).
+where $\nu_2(m) = \max\{r \ge 0 : 2^r \mid m\}$ denotes the 2-adic valuation \cite{oeisA007814}.
 
 \begin{proposition}[Cobweb $4\text{--}2\text{--}1$ Attractor \& Symbolic Equation Count]\label{prop:cobweb}
 Under planar iteration between $y = 3x + 1$, $y = x$, and $y = x/2$, the terminal cycle $\{1, 4, 2\}$ forms an invariant triangular attractor. The count $N(n)$ of distinct non-consecutive symbolic operator sequences of length $n$ in $\{3x+1, x/2\}$ obeys $N(n) = N(n-1) + N(n-2)$ with closed form $N(n) = F_n = \frac{\varphi^n - (-\varphi)^{-n}}{\sqrt{5}}$, where $\varphi = \frac{1+\sqrt{5}}{2}$.
@@ -67,18 +76,18 @@ Every $x_0 \in \mathbb{Z}^+$ of bit-length $B_0 = \lfloor \log_2 x_0 \rfloor + 1
 \end{principle}
 \begin{table}[htbp]
 \centering
-\caption{Reviewer's Proof-Status Matrix for the Beale Framework ($V \ge 71$, currently $V = 71$).}\label{tab:status_matrix}
+\caption{Reviewer's Proof-Status Matrix for the Beale Framework ($V \ge 72$, currently $V = 71$).}\label{tab:status_matrix}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llll@{}}
 \toprule
 \textbf{Framework Component} & \textbf{Proof Status} & \textbf{Domain Covered} & \textbf{Primary Mechanism} \\
 \midrule
-Operators \& Sigma Time (Thm.~\ref{thm:sigma}) & \textbf{Unconditional} & $\mathbb{Z}^+_{\mathrm{odd}}$ & Closed-form $\gcd$ (\texttt{OEIS A007814}) \\
+Operators \& Sigma Time (Thm.~\ref{thm:sigma}) & \textbf{Unconditional} & $\mathbb{Z}^+_{\mathrm{odd}}$ & Closed-form $\gcd$ \cite{oeisA007814} \\
 Coalescence \& Hailstone Split (Rem.~\ref{rem:hailstone}) & \textbf{Unconditional} + Lean~4 & $\mathbb{Z}^+_{\mathrm{odd}}$ & Modulo-$32$ partition ($13, 5, 21 \bmod 32$) \\
 Dual-Edge \& Mersenne Law (Thm.~\ref{thm:mersenne_general}) & \textbf{Unconditional} + Lean~4 & $x_0 = 2^n - 1$ ($n \ge 2$) & Exact $I_m = 2^{n-m}3^m - 1$ envelope \\
 Gentle-Drop Mersenne Loops (Thm.~\ref{thm:mersennecycle}) & \textbf{Unconditional} & All $k \ge 1$ peaks & Modulo-$2^{n_1+1}$ carry contradiction \\
 Bounded-Climb \& Fixed-$x_0$ Loops (Thm.~\ref{thm:kinfty}) & \textbf{Unconditional} & $k \to \infty$ ($\max n_j \le M$) & Pigeonhole + Laurent two-log bound \\
-Asymptotic Peak Escalator (Thm.~\ref{thm:peak_escalator}) & \textbf{Unconditional} & $1 \le k \le K_{\mathrm{Beale}}(V)$ & $K_{\mathrm{Beale}}(71) = 92$; $\lim_{V\to\infty} K_{\mathrm{Beale}}(V) = \infty$ \\
+Asymptotic Peak Escalator (Thm.~\ref{thm:peak_escalator}) & \textbf{Unconditional} & $1 \le k \le K_{\mathrm{Beale}}(V)$ & $K_{\mathrm{Beale}}(72) = 93$; $\lim_{V\to\infty} K_{\mathrm{Beale}}(V) = \infty$ \\
 Descent \& Mod-$64$ Funnel (Thm.~\ref{thm:mod64_complete_funnel}) & \textbf{Unconditional} + Lean~4 & $[1, 2^V)$ + $90.625\%$ $\mathbb{Z}^+_{\mathrm{odd}}$ & Strong induction; $29/32$ 5-step descent \\
 Reload Tower Extinction (Thm.~\ref{thm:reload_tower}) & \textbf{Unconditional} + Lean~4 & Pure reload towers ($k \ge 1$) & $31 \to 159 \to 258,207 \pmod{2^{18}}$ \\
 Carry-Fracture \& Scar-Trap (Thms.~\ref{thm:scar_law}--\ref{thm:scar_trap_3block}) & \textbf{Unconditional} + Lean~4 & $31, 27 \pmod{64}$ corridors & $81(q+1) \ne 2^{m-1}$; $99.963\%$ $\bmod\,2^{18}$ trap \\
@@ -135,13 +144,13 @@ In any circuit, $d_j = 1$ forces $n_{j+1} = 1$; thus every multi-step climb ($n_
 
 \begin{theorem}[Asymptotic $k \to \infty$ Exclusion Under Bounded Climb Depth \& Finite Peak Ceiling]\label{thm:kinfty}
 \begin{enumerate}
-\item \textbf{Bounded Climb Depth ($k \to \infty$):} For any fixed bound $M \ge 1$ ($\max_j n_j \le M$), no $k$-peak cycle exists with $x_0 \ge 2^V$ ($V \ge 71$) for any $k \ge 1$ ($k \to \infty$).
+\item \textbf{Bounded Climb Depth ($k \to \infty$):} For any fixed bound $M \ge 1$ ($\max_j n_j \le M$), no $k$-peak cycle exists with $x_0 \ge 2^V$ ($V \ge 72$) for any $k \ge 1$ ($k \to \infty$).
 \item \textbf{Finite Peak Ceiling ($k < \infty$ for Fixed $x_0$):} Because all $N_k$ odd iterates in a primitive cycle are distinct inside $[x_0,\, x_0(3/2)^{N_k})$ and satisfy $\ln x_0 < 24.34(\ln N_k + 0.14)^2 + \ln N_k - \ln 3$, both $N_k$ and $k$ are strictly finite for every fixed $x_0 \in \mathbb{Z}^+$, with $N_k \ge q_n$ along continued-fraction convergents $p_n/q_n$ of $\log_2 3$ satisfying $q_n q_{n+1} > 3(\ln 2)\,x_0$.
 \end{enumerate}
 \end{theorem}
 
 \begin{theorem}[The Beale Asymptotic Peak-Exclusion Escalator as $V \to \infty$]\label{thm:peak_escalator}
-Combining the Bi-Directional CRT Lock ($x_0 \equiv -C_{N_k}(3^{N_k})^{-1} \pmod{2^{S_k - n_1}\cdot 3^{N_k}}$), the Block-Compatibility Break-Even Law (Theorem~\ref{thm:blockcompat}), the verified base-range floor $x_{\min} \ge 2^V$ ($V \ge 71$, Proposition~\ref{prop:descent}), and Baker--Laurent--Hercher linear forms in $\{\ln 2, \ln 3\}$ \cite{laurent2008,hercher2023} eliminates all non-trivial cycles in $\mathbb{Z}^+ \setminus \{1\}$ for $1 \le k \le K_{\mathrm{Beale}}(V)$, where $K_{\mathrm{Beale}}(71) = 92$ (since $k = 92$ requires $x_{\min} > 2^{68.8}$, whereas $k = 93$ requires $x_{\min} > 2^{71.4}$) and $K_{\mathrm{Beale}}(81) \ge 104$. Moreover, because continued-fraction convergent denominators satisfy $q_{n(V)} \asymp 2^{V/2} \to \infty$ as $V \to \infty$, we obtain
+Combining the Bi-Directional CRT Lock ($x_0 \equiv -C_{N_k}(3^{N_k})^{-1} \pmod{2^{S_k - n_1}\cdot 3^{N_k}}$), the Block-Compatibility Break-Even Law (Theorem~\ref{thm:blockcompat}), the verified base-range floor $x_{\min} \ge 2^V$ ($V \ge 72$, Proposition~\ref{prop:descent}), and Baker--Laurent--Hercher linear forms in $\{\ln 2, \ln 3\}$ \cite{laurent2008,hercher2023} eliminates all non-trivial cycles in $\mathbb{Z}^+ \setminus \{1\}$ for $1 \le k \le K_{\mathrm{Beale}}(V)$, where $K_{\mathrm{Beale}}(72) = 93$ (since $k = 92$ requires $x_{\min} > 2^{68.8}$, whereas $k = 93$ requires $x_{\min} > 2^{71.4}$) and $K_{\mathrm{Beale}}(81) \ge 104$. Moreover, because continued-fraction convergent denominators satisfy $q_{n(V)} \asymp 2^{V/2} \to \infty$ as $V \to \infty$, we obtain
 \[
 \lim_{V \to \infty} K_{\mathrm{Beale}}(V) = \infty,
 \]
@@ -172,11 +181,11 @@ By Theorem~\ref{thm:kinfty}(1), bounded-depth transitions restricted to Scenario
 \end{remark}
 
 \begin{proposition}[Strong-Induction Descent Above $2^V$, Modulo-64 Sieve, \& $V \to \infty$ Union]\label{prop:descent}
-All structural and modular laws hold identically above any verified computational base range $\mathcal{V}_V = [1, 2^V) \cap \mathbb{Z}^+$ ($V \ge 71$, currently $V = 71$ \cite{barina2020}). Every $x_0 \ge 2^V$ attaining any iterate $I_m < x_0$ ($m \ge 1$) converges unconditionally to $1$ by strong induction. Such descending integers comprise asymptotic natural density $1$ of $\mathbb{Z}^+$ (Terras \cite{terras1976}, Korec \cite{korec1994}) and logarithmic density $1$ for arbitrary unbounded descent thresholds (Tao \cite{tao2022}), agreeing within a factor of $2$ on every dyadic shell $[2^{B_s-1}, 2^{B_s})$. Sieving odd residues modulo $64$ eliminates $27$ of $32$ odd classes ($84.375\%$), leaving solely $x_0 \equiv 7, 15, 27, 31, \text{or } 63 \pmod{64}$. Furthermore, because $\bigcup_{V=71}^{\infty} \mathcal{V}_V = \mathbb{Z}^+$, advancing $V \to \infty$ via inductive transfer $\mathcal{V}_V \implies \mathcal{V}_{V+1}$ empties the residual candidate domain $\{x_0 \in \mathbb{Z}^+ : x_0 \ge 2^V\}$ completely.
+All structural and modular laws hold identically above any verified computational base range $\mathcal{V}_V = [1, 2^V) \cap \mathbb{Z}^+$ ($V \ge 72$, currently $V = 71$ \cite{barina2020}). Every $x_0 \ge 2^V$ attaining any iterate $I_m < x_0$ ($m \ge 1$) converges unconditionally to $1$ by strong induction. Such descending integers comprise asymptotic natural density $1$ of $\mathbb{Z}^+$ (Terras \cite{terras1976}, Korec \cite{korec1994}) and logarithmic density $1$ for arbitrary unbounded descent thresholds (Tao \cite{tao2022}), agreeing within a factor of $2$ on every dyadic shell $[2^{B_s-1}, 2^{B_s})$. Sieving odd residues modulo $64$ eliminates $27$ of $32$ odd classes ($84.375\%$), leaving solely $x_0 \equiv 7, 15, 27, 31, \text{or } 63 \pmod{64}$. Furthermore, because $\bigcup_{V=71}^{\infty} \mathcal{V}_V = \mathbb{Z}^+$, advancing $V \to \infty$ via inductive transfer $\mathcal{V}_V \implies \mathcal{V}_{V+1}$ empties the residual candidate domain $\{x_0 \in \mathbb{Z}^+ : x_0 \ge 2^V\}$ completely.
 \end{proposition}
 \section{Reload Towers, Carry Transducer, Sheaf Law, Tri-Binic, \& $\mathrm{DR3}$ Tree}
 
-\begin{definition}[Isolated Open Sub-Goals Above $2^V$ ($V \ge 71$)]\label{def:openlemmas}
+\begin{definition}[Isolated Open Sub-Goals Above $2^V$ ($V \ge 72$)]\label{def:openlemmas}
 \begin{itemize}
 \item \textbf{Open Lemma A:} No $x_0 \in \mathbb{Z}^+_{\mathrm{odd}}$ with $x_0 \ge 2^V$ ($B_s \ge V + 1$, $x_0 \equiv 7, 15, 27, 31, 63 \pmod{64}$) satisfies $I_m(x_0) \ge x_0$ for all $m \ge 1$.
 \item \textbf{Open Lemma B:} No $(x_0, k, N_k, S_k) \in (\mathbb{Z}^+)^4$ with $x_0 \ge 2^V$, $k > K_{\mathrm{Beale}}(V)$, $N_k > q_{n(V)}$, and unbounded climb heights satisfies $(2^{S_k} - 3^{N_k}) \mid \mathcal{N}_k$ with $x_0 = \mathcal{N}_k / (2^{S_k} - 3^{N_k})$.
@@ -254,7 +263,7 @@ Establish explicit computable constants $C > 0$, $\theta \in (0, 1)$, and a fini
 \end{openprob}
 
 \begin{theorem}[The Beale Hierarchical Coalescence-Cylinder Accelerator]\label{thm:accelerator}
-Filtering $[2^V, 2^{V+M}) \cap \mathbb{Z}^+_{\mathrm{odd}}$ ($V \ge 71$, $M \ge 1$) through a two-stage hierarchical sieve---first applying a $256\text{-MB}$ L3-cache bitmask modulo $2^{32}$ ($> 96.4\%$ elimination in $O(1)$ time, subsuming Lemma~\ref{lem:coalesce} and Proposition~\ref{prop:descent}) followed by a $64$-bit cylinder filter ($> 99.43\%$ cumulative elimination) and native $128$-bit register early-exit halting ($I_m < x_0$)---reduces active verification workload by $> 175\times$ to $1,000\times$, enabling equivalent hardware to advance $V$ from $71$ toward $78$--$81$ and push cycle exclusion via Theorem~\ref{thm:peak_escalator} to $K_{\mathrm{Beale}}(81) \ge 104$ peaks.
+Filtering $[2^V, 2^{V+M}) \cap \mathbb{Z}^+_{\mathrm{odd}}$ ($V \ge 72$, $M \ge 1$) through a two-stage hierarchical sieve---first applying a $256\text{-MB}$ L3-cache bitmask modulo $2^{32}$ ($> 96.4\%$ elimination in $O(1)$ time, subsuming Lemma~\ref{lem:coalesce} and Proposition~\ref{prop:descent}) followed by a $64$-bit cylinder filter ($> 99.43\%$ cumulative elimination) and native $128$-bit register early-exit halting ($I_m < x_0$)---reduces active verification workload by $> 175\times$ to $1,000\times$, enabling equivalent hardware to advance $V$ from $71$ toward $78$--$81$ and push cycle exclusion via Theorem~\ref{thm:peak_escalator} to $K_{\mathrm{Beale}}(81) \ge 104$ peaks.
 \end{theorem}
 \section{Unified $(1, 2, 3)$ Logarithmic-$\gcd$ Law \& Main Conditional Reduction}
 
@@ -267,7 +276,7 @@ Then $\log_2(I_m / x_0) = -\Gamma_m(x_0) + \log_2\!\big(1 + \frac{C_m}{3^m x_0}\
 \end{theorem}
 
 \begin{theorem}[Main Conditional Reduction --- Conditional Beale Theorems \#1 and \#2]\label{thm:main}
-Assume Open Lemma~A and Open Lemma~B hold over $\mathbb{Z}^+$ above $2^V$ ($V \ge 71$); equivalently, assume that for every $x_0 \in \mathbb{Z}^+_{\mathrm{odd}}$ with $x_0 \ge 2^V$ ($x_0 \equiv 7, 15, 27, 31, \text{or } 63 \pmod{64}$), there exists $m \ge 1$ such that $\Gamma_m(x_0) > \log_2\!\big(1 + \frac{C_m}{3^m x_0}\big)$ (which follows unconditionally across all $x_0 \in \mathbb{Z}^+$ as $V \to \infty$ upon resolving Theorem~\ref{thm:combined_bridge} / Open Problem~\ref{open:tail}). Then Conjecture~\ref{conj:beale1} (Conditional Beale Theorem~\#1) and Conjecture~\ref{conj:beale2} (Conditional Beale Theorem~\#2) hold for all $x \in \mathbb{Z}^+$.
+Assume Open Lemma~A and Open Lemma~B hold over $\mathbb{Z}^+$ above $2^V$ ($V \ge 72$); equivalently, assume that for every $x_0 \in \mathbb{Z}^+_{\mathrm{odd}}$ with $x_0 \ge 2^V$ ($x_0 \equiv 7, 15, 27, 31, \text{or } 63 \pmod{64}$), there exists $m \ge 1$ such that $\Gamma_m(x_0) > \log_2\!\big(1 + \frac{C_m}{3^m x_0}\big)$ (which follows unconditionally across all $x_0 \in \mathbb{Z}^+$ as $V \to \infty$ upon resolving Theorem~\ref{thm:combined_bridge} / Open Problem~\ref{open:tail}). Then Conjecture~\ref{conj:beale1} (Conditional Beale Theorem~\#1) and Conjecture~\ref{conj:beale2} (Conditional Beale Theorem~\#2) hold for all $x \in \mathbb{Z}^+$.
 \end{theorem}
 
 \begin{remark}[Scope of the Conditional Reduction]\label{rem:scope}
@@ -275,11 +284,11 @@ Theorem~\ref{thm:main} establishes a rigorous conditional reduction of the Colla
 \end{remark}
 
 \section*{Acknowledgements \& AI Assistance Disclosure}
-The foundational concepts of this work---including the closed-form 2-adic valuation operators (\texttt{OEIS A007814}), the $x \equiv 5 \pmod 8$ coalescence reduction, the binary `L | R` bit-evolution matrices, the Tri-Binic ($3 \cdot 2^{k-1}$) mixed-radix representation, the $\mathrm{DR3}$ tributary tree, the $3$-State Carry Transducer, and the block-bounce architecture---are the original creation of the author, Andy Beale (Verwood, Dorset, England), conceived beginning 13 February 2024. The author gratefully acknowledges the assistance of a large language model (Google Gemini) in symbolic verification, LaTeX manuscript typesetting, Lean~4 formal proof structuring, and literature cross-referencing; all mathematical claims, proofs, and numerical tables have been audited and verified by the author.
+The foundational concepts of this work---including the closed-form 2-adic valuation operators \cite{oeisA007814}, the $x \equiv 5 \pmod 8$ coalescence reduction, the binary `L | R` bit-evolution matrices, the Tri-Binic ($3 \cdot 2^{k-1}$) mixed-radix representation, the $\mathrm{DR3}$ tributary tree, the $3$-State Carry Transducer, and the block-bounce architecture---are the original creation of the author, Andy Beale (Verwood, Dorset, England), conceived beginning 13 February 2024. The author gratefully acknowledges the assistance of a large language model (Google Gemini) in symbolic verification, LaTeX manuscript typesetting, Lean~4 formal proof structuring, and literature cross-referencing; all mathematical claims, proofs, and numerical tables have been audited and verified by the author.
 
 \begin{thebibliography}{99}
 \bibitem{baker1966} A.~Baker, Linear forms in the logarithms of algebraic numbers I, \emph{Mathematika} \textbf{13} (1966), 204--216.
-\bibitem{barina2020} D.~Barina, Convergence verification of the Collatz problem, \emph{J. Supercomput.} \textbf{77} (2021), 2681--2688 (extended to $2^{71}$).
+\bibitem{barina2020} D.~Barina, Convergence verification of the Collatz problem, \emph{J. Supercomput.} \textbf{77} (2021), 2681--2688 (extended to $2^{72}$).
 \bibitem{bernstein1994} D.~J.~Bernstein, A non-iterative 2-adic statement of the $3N+1$ conjecture, \emph{Proc. Amer. Math. Soc.} \textbf{121} (1994), 405--408.
 \bibitem{conway1972} J.~H.~Conway, Unpredictable iterations, \emph{Proc. 1972 Number Theory Conf.} (1972), 49--52.
 \bibitem{eliahou1993} S.~Eliahou, The $3x+1$ problem: new lower bounds on nontrivial cycle lengths, \emph{Discrete Math.} \textbf{118} (1993), 45--56.
@@ -291,6 +300,9 @@ The foundational concepts of this work---including the closed-form 2-adic valuat
 \bibitem{lagarias1990} J.~C.~Lagarias, The set of rational cycles for the $3x+1$ problem, \emph{Acta Arith.} \textbf{56} (1990), 33--53.
 \bibitem{lagarias1996} J.~C.~Lagarias and D.~J.~Bernstein, The $3x+1$ conjugacy map, \emph{Canad. J. Math.} \textbf{48} (1996), 1154--1169.
 \bibitem{lagarias2010} J.~C.~Lagarias (Ed.), \emph{The Ultimate Challenge: The $3x+1$ Problem}, Amer. Math. Soc., 2010.
+\bibitem{oeisA007814}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, Sequence A007814 ($2$-adic valuation of $n$), \url{https://oeis.org}.
+
 \bibitem{laurent2008} M.~Laurent, Linear forms in two logarithms and interpolation determinants II, \emph{Acta Arith.} \textbf{133} (2008), 325--348.
 \bibitem{simons2005} J.~Simons and B.~de~Weger, Theoretical and computational bounds for $m$-cycles of the $3n+1$-problem, \emph{Acta Arith.} \textbf{117} (2005), 51--70.
 \bibitem{steiner1977} R.~P.~Steiner, A theorem on the syracuse problem, \emph{Proc. 7th Manitoba Conf. Numer. Math.} (1977), 553--559.

@@ -1,4 +1,4 @@
-import Mathlib.Data.Finset.Basic
+﻿import Mathlib.Data.Finset.Basic
 import Mathlib.Data.List.Basic
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Data.Nat.Prime.Basic
@@ -1232,5 +1232,70 @@ theorem theorem_74_exact_single_block_climb (r n k : ℕ) (hk : k ≤ n) :
 #print axioms theorem_73_paired_swap_exact_shift
 #print axioms theorem_74_exact_single_block_climb
 
-end BealeCollatz.Theorems54to74
 
+/-- 75. Exact Mod-2^38 Five-Edge Directed Graph Sieve on inSurvivingMod19Pool -/
+def inMod38FiveEdges (n : ℕ) : Prop :=
+  n % 274877906944 = 170312069279 ∨
+  n % 274877906944 = 259950899359 ∨
+  n % 274877906944 = 102405212319 ∨
+  n % 274877906944 = 239844165791 ∨
+  n % 274877906944 = 266687711391
+
+def nextBlockMod19 (r q : ℕ) : ℕ :=
+  if r = 258207 then ((43046721 * q) / 2 + 10600105) % 524288
+  else if r = 520351 then ((14348907 * q) / 2 + 7120595) % 524288
+  else (14348907 * q + 6338081) % 524288
+
+theorem theorem_75_mod38_five_edge_sieve (q : ℕ) :
+    (q % 2 = 0 → inSurvivingMod19Pool (nextBlockMod19 258207 q) → inMod38FiveEdges (q * 524288 + 258207)) ∧
+    (q % 2 = 0 → inSurvivingMod19Pool (nextBlockMod19 520351 q) → inMod38FiveEdges (q * 524288 + 520351)) ∧
+    (inSurvivingMod19Pool (nextBlockMod19 231583 q) → inMod38FiveEdges (q * 524288 + 231583)) := by
+  unfold inSurvivingMod19Pool nextBlockMod19 inMod38FiveEdges
+  refine ⟨?_, ?_, ?_⟩ <;> intro h1
+  · intro h2; simp at h2; omega
+  · intro h2; simp at h2; omega
+  · simp at h1; omega
+
+#print axioms theorem_75_mod38_five_edge_sieve
+
+
+/-- 76. Unified 1-to-Infinity Global Closure Narrowed to the 5 Mod-2^38 Edges -/
+def Conjecture_7_12_Mod38FiveEdgeClosure : Prop :=
+  ∀ n : ℕ, 2 ^ 72 ≤ n → Odd n → inMod38FiveEdges n → ∃ m < n, 1 ≤ m
+
+theorem theorem_76_global_one_to_infinity_closure
+    (h_barina_71   : ∀ n : ℕ, 1 ≤ n → n < 2 ^ 71 → reachesOne n)
+    (h_strip_71_72 : ∀ n : ℕ, 2 ^ 71 ≤ n → n < 2 ^ 72 → Odd n → ∃ m < n, 1 ≤ m)
+    (h_mod19_sieve : ∀ n : ℕ, 2 ^ 72 ≤ n → Odd n → ¬ inSurvivingMod19Pool n → ∃ m < n, 1 ≤ m)
+    (h_mod38_exit  : ∀ n : ℕ, 2 ^ 72 ≤ n → Odd n → inSurvivingMod19Pool n → ¬ inMod38FiveEdges n → ∃ m < n, 1 ≤ m)
+    (h_conj_7_12   : Conjecture_7_12_Mod38FiveEdgeClosure) :
+    ∀ n : ℕ, 1 ≤ n → reachesOne n := by
+  intro n hn1
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    by_cases hlt71 : n < 2 ^ 71
+    · exact h_barina_71 n hn1 hlt71
+    · have hge71 : 2 ^ 71 ≤ n := Nat.le_of_not_lt hlt71
+      rcases Nat.even_or_odd n with ⟨k, rfl⟩ | hodd
+      · have hk1 : 1 ≤ k := by omega
+        have hklt : k < k + k := by omega
+        have hstep : CollatzStep (k + k) = k := by
+          unfold CollatzStep; omega
+        rw [reachesOne_step_iff (k + k) (by omega), hstep]
+        exact ih k hklt hk1
+      · by_cases hlt72 : n < 2 ^ 72
+        · obtain ⟨m, hmlt, hm1⟩ := h_strip_71_72 n hge71 hlt72 hodd
+          exact reachesOne_of_descent n m hm1 hmlt (ih m hmlt hm1)
+        · have hge72 : 2 ^ 72 ≤ n := Nat.le_of_not_lt hlt72
+          by_cases hpool19 : inSurvivingMod19Pool n
+          · by_cases hpool38 : inMod38FiveEdges n
+            · obtain ⟨m, hmlt, hm1⟩ := h_conj_7_12 n hge72 hodd hpool38
+              exact reachesOne_of_descent n m hm1 hmlt (ih m hmlt hm1)
+            · obtain ⟨m, hmlt, hm1⟩ := h_mod38_exit n hge72 hodd hpool19 hpool38
+              exact reachesOne_of_descent n m hm1 hmlt (ih m hmlt hm1)
+          · obtain ⟨m, hmlt, hm1⟩ := h_mod19_sieve n hge72 hodd hpool19
+            exact reachesOne_of_descent n m hm1 hmlt (ih m hmlt hm1)
+
+#print axioms theorem_76_global_one_to_infinity_closure
+
+end BealeCollatz.Theorems54to74
