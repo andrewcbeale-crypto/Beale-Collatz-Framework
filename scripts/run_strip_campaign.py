@@ -1,201 +1,174 @@
-#include <stdio.h>
-#include <stdint.h>
-#include <stdlib.h>
-#include <omp.h>
+import hashlib
+import json
+import os
+import platform
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
 
-typedef unsigned __int128 u128;
+TOTAL_CHUNKS = 256
+BLOCKS_PER_CHUNK = 524288  # 2^27 / 256
+OUT_DIR = "certificates/strip_71_72_mod44"
+SURVIVING_MOD19_RESIDUES = (258207, 520351, 231583)
 
-typedef struct {
-    uint64_t r;
-    uint64_t coeff;   /* 3^q (fits in 64 bits for q <= 40) */
-    uint64_t add_hi;  /* high 64 bits of C_q */
-    uint64_t add_lo;  /* low 64 bits of C_q */
-    uint32_t shift;   /* total 2-adic divisions P_q */
-} Cylinder;
+def get_bin_path():
+    ext = ".exe" if platform.system() == "Windows" else ""
+    return f"scripts/verify_strip{ext}"
 
-static inline int ctz128(u128 x) {
-    uint64_t lo = (uint64_t)x;
-    if (lo != 0) return __builtin_ctzll(lo);
-    return 64 + __builtin_ctzll((uint64_t)(x >> 64));
-}
+def compile_engine():
+    c_src = "scripts/verify_strip_71_72.c"
+    bin_path = get_bin_path()
+    print("Compiling C engine with native CPU optimizations...")
+    cmd = ["gcc", "-O3", "-march=native", "-flto", "-fopenmp", c_src, "-o", bin_path]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        cmd_fallback = ["gcc", "-O3", "-fopenmp", c_src, "-o", bin_path]
+        res = subprocess.run(cmd_fallback, capture_output=True, text=True)
+        if res.returncode != 0:
+            print("Compilation failed:\n", res.stderr)
+            sys.exit(1)
+    print("Compiled successfully.\n")
+    return bin_path
 
-/* Returns 1 if unconditionally descends for all upper bits;
-   otherwise returns 0 and fills the exact affine jump (3^q * x + C_q) >> P_q */
-static int analyze_cylinder_modK(uint64_t r, uint32_t K, Cylinder *out) {
-    uint32_t rem_pow = K;
-    uint32_t total_shift = 0;
-    u128 coeff_u = 1;
-    u128 val = r;
-    const u128 MOD = ((u128)1 << K);
+def render_bar(done, total, width=30):
+    filled = int(width * done / total)
+    return "[" + ("#" * filled) + ("-" * (width - filled)) + "]"
 
-    while (rem_pow > 0 && coeff_u < (1ULL << 61)) {
-        coeff_u *= 3;
-        val = 3 * val + 1;
+def update_progress_files():
+    chunk_files = sorted(
+        f for f in os.listdir(OUT_DIR) if f.startswith("chunk_") and f.endswith(".json")
+    )
+    completed = len(chunk_files)
+    total_active = 0
+    total_failures = 0
+    total_sec = 0.0
+    chunks_data = []
 
-        while (rem_pow > 0 && ((val & 1) == 0)) {
-            val >>= 1;
-            rem_pow--;
-            total_shift++;
-        }
+    for fname in chunk_files:
+        with open(os.path.join(OUT_DIR, fname), "r", encoding="utf-8") as f:
+            data = json.load(f)
+            total_active += data["metrics"]["active_checks"]
+            total_failures += data["metrics"]["failures"]
+            total_sec += data["metrics"]["verify_sec"]
+            chunks_data.append(data)
 
-        u128 slope = coeff_u << rem_pow;
-        if (slope < MOD && val <= (u128)r) {
-            return 1;
-        }
+    pct = (completed / TOTAL_CHUNKS) * 100.0
+    summary = {
+        "framework_version": "4.2.0",
+        "target_interval": "[2^71, 2^72)",
+        "sieve_mod19_survivors": list(SURVIVING_MOD19_RESIDUES),
+        "sieve_depth": "mod 2^52",
+        "total_chunks": TOTAL_CHUNKS,
+        "completed_chunks": completed,
+        "completion_pct": round(pct, 2),
+        "total_active_checks": total_active,
+        "total_failures": total_failures,
+        "total_compute_sec": round(total_sec, 2),
+        "last_updated_utc": datetime.now(timezone.utc).isoformat(),
     }
 
-    /* Reconstruct exact C_q from val = (coeff_u * r + C_q) >> total_shift */
-    u128 lhs = val << total_shift;
-    u128 c_q = lhs - coeff_u * (u128)r;
+    with open(os.path.join(OUT_DIR, "SUMMARY.json"), "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2)
 
-    out->r = r;
-    out->coeff = (uint64_t)coeff_u;
-    out->add_hi = (uint64_t)(c_q >> 64);
-    out->add_lo = (uint64_t)c_q;
-    out->shift = total_shift;
-    return 0;
-}
+    status_badge = (
+        "COMPLETE (100% VERIFIED)"
+        if completed == TOTAL_CHUNKS and total_failures == 0
+        else f"IN PROGRESS ({completed}/{TOTAL_CHUNKS})"
+    )
+    md_lines = [
+        "# Strip `[2^71, 2^72)` Mod-2^52 Verification Progress",
+        "",
+        f"- **Status:** {status_badge} ({pct:.2f}% complete)",
+        "- **Base Corridors (mod 2^19):** `{258207, 520351, 231583}`",
+        f"- **Total Active Trajectory Checks:** `{total_active:,}`",
+        f"- **Unverified / Overflow Failures:** `{total_failures}`",
+        f"- **Cumulative C Engine Time:** `{total_sec:.2f}s`",
+        f"- **Last Updated:** `{summary['last_updated_utc']}`",
+        "",
+        "## Recent Verified Chunks",
+        "| Chunk | Mod-2^52 Survivors | Active Checks | Failures | Time (s) | SHA-256 Prefix |",
+        "| :--- | ---: | ---: | ---: | ---: | :--- |",
+    ]
+    for d in chunks_data[-15:]:
+        m = d["metrics"]
+        md_lines.append(
+            f"| `{d['chunk_id']:03d}` | {m['num_surv44']:,} | {m['active_checks']:,} | "
+            f"{m['failures']} | {m['verify_sec']:.2f} | `{d['sha256'][:16]}...` |"
+        )
 
-static inline int check_trajectory_fast(u128 x0, const Cylinder *cyl, uint32_t max_steps) {
-    /* Step 0: Instant jump over all K=52 pre-sieved bits in ONE operation */
-    u128 c_q = (((u128)cyl->add_hi) << 64) | (u128)cyl->add_lo;
-    u128 x = ((u128)cyl->coeff * x0 + c_q) >> cyl->shift;
-    if (x < x0) return 1;
+    with open(os.path.join(OUT_DIR, "PROGRESS.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(md_lines) + "\n")
 
-    const u128 overflow_limit = ((u128)1 << 126);
-    for (uint32_t step = 0; step < max_steps; step++) {
-        while ((x & 15) == 5 && x > 5) {
-            x >>= 4;
+    return completed, total_active, total_sec
+
+def run_campaign(max_chunks=256):
+    os.makedirs(OUT_DIR, exist_ok=True)
+    bin_path = compile_engine()
+
+    existing = len([f for f in os.listdir(OUT_DIR) if f.startswith("chunk_") and f.endswith(".json")])
+    print(f"Resuming campaign: {existing}/{TOTAL_CHUNKS} chunks already completed.\n")
+
+    ran = 0
+    session_start = time.time()
+
+    for chunk_id in range(TOTAL_CHUNKS):
+        out_file = os.path.join(OUT_DIR, f"chunk_{chunk_id:03d}.json")
+        if os.path.exists(out_file):
+            continue
+        if ran >= max_chunks:
+            break
+
+        u_offset = chunk_id * BLOCKS_PER_CHUNK
+        print(f"Running chunk {chunk_id:03d}/{TOTAL_CHUNKS - 1} (offset {u_offset:,})...", flush=True)
+
+        t0 = time.time()
+        res = subprocess.run(
+            [bin_path, str(BLOCKS_PER_CHUNK), str(u_offset)],
+            capture_output=True,
+            text=True,
+        )
+        wall_sec = time.time() - t0
+
+        if res.returncode != 0:
+            print(f"Error on chunk {chunk_id}: {res.stderr}")
+            sys.exit(1)
+
+        metrics = json.loads(res.stdout.strip())
+        if metrics["failures"] != 0:
+            print(f"CRITICAL: Non-zero failure in chunk {chunk_id}!")
+            sys.exit(1)
+
+        payload = {
+            "chunk_id": chunk_id,
+            "total_chunks": TOTAL_CHUNKS,
+            "interval": "[2^71, 2^72)",
+            "sieve_mod19_survivors": list(SURVIVING_MOD19_RESIDUES),
+            "metrics": metrics,
+            "wall_sec": round(wall_sec, 3),
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         }
-        if (x < x0) return 1;
-        if (x > overflow_limit) return 0;
+        canonical = json.dumps(payload, sort_keys=True).encode("utf-8")
+        payload["sha256"] = hashlib.sha256(canonical).hexdigest()
 
-        u128 y = 3 * x + 1;
-        int p = ctz128(y);
-        x = y >> p;
-        if (x < x0) return 1;
-    }
-    return 0;
-}
+        with open(out_file, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=2)
 
-int main(int argc, char **argv) {
-    const uint64_t mod19_survivors[3] = {258207ULL, 520351ULL, 231583ULL};
-    const uint32_t K19 = 19;
-    const uint32_t K52 = 52;
-    const uint64_t expansions = 1ULL << (K52 - K19); /* 2^33 */
-    const char *cache_path = "certificates/strip_71_72_mod44/sieve_mod52.bin";
+        ran += 1
+        completed, total_active, _ = update_progress_files()
 
-    double ts = omp_get_wtime();
-    uint64_t num_surv = 0;
-    Cylinder *surv = NULL;
+        avg_sec = (time.time() - session_start) / ran
+        rem_chunks = TOTAL_CHUNKS - completed
+        eta_min = (rem_chunks * avg_sec) / 60.0
+        bar = render_bar(completed, TOTAL_CHUNKS)
+        pct = (completed / TOTAL_CHUNKS) * 100.0
 
-    FILE *fcache = fopen(cache_path, "rb");
-    if (fcache != NULL) {
-        if (fread(&num_surv, sizeof(uint64_t), 1, fcache) == 1 && num_surv > 0) {
-            surv = (Cylinder *)malloc(num_surv * sizeof(Cylinder));
-            if (fread(surv, sizeof(Cylinder), num_surv, fcache) != num_surv) {
-                free(surv);
-                surv = NULL;
-                num_surv = 0;
-            }
-        }
-        fclose(fcache);
-    }
+        print(
+            f"  {bar} {pct:5.1f}% ({completed}/{TOTAL_CHUNKS}) | "
+            f"Chunk: {metrics['verify_sec']:.1f}s (sieve: {metrics['sieve_sec']:.2f}s) | "
+            f"ETA: {eta_min:.1f} min | Checks: {total_active:,}"
+        )
 
-    if (surv == NULL) {
-        int max_threads = omp_get_max_threads();
-        Cylinder **thread_bufs = (Cylinder **)malloc(max_threads * sizeof(Cylinder *));
-        uint64_t *thread_counts = (uint64_t *)calloc(max_threads, sizeof(uint64_t));
-
-        #pragma omp parallel
-        {
-            int tid = omp_get_thread_num();
-            uint64_t cap = 65536;
-            uint64_t cnt = 0;
-            Cylinder *buf = (Cylinder *)malloc(cap * sizeof(Cylinder));
-
-            #pragma omp for schedule(dynamic, 4096)
-            for (uint64_t idx = 0; idx < 3 * expansions; idx++) {
-                int cls = (int)(idx / expansions);
-                uint64_t hi = idx % expansions;
-                uint64_t r52 = (hi << K19) | mod19_survivors[cls];
-
-                Cylinder c;
-                if (!analyze_cylinder_modK(r52, K52, &c)) {
-                    if (cnt == cap) {
-                        cap *= 2;
-                        buf = (Cylinder *)realloc(buf, cap * sizeof(Cylinder));
-                    }
-                    buf[cnt++] = c;
-                }
-            }
-            thread_bufs[tid] = buf;
-            thread_counts[tid] = cnt;
-        }
-
-        for (int t = 0; t < max_threads; t++) num_surv += thread_counts[t];
-        surv = (Cylinder *)malloc(num_surv * sizeof(Cylinder));
-        uint64_t pos = 0;
-        for (int t = 0; t < max_threads; t++) {
-            for (uint64_t k = 0; k < thread_counts[t]; k++) {
-                surv[pos++] = thread_bufs[t][k];
-            }
-            free(thread_bufs[t]);
-        }
-        free(thread_bufs);
-        free(thread_counts);
-
-        FILE *fout = fopen(cache_path, "wb");
-        if (fout != NULL) {
-            fwrite(&num_surv, sizeof(uint64_t), 1, fout);
-            fwrite(surv, sizeof(Cylinder), num_surv, fout);
-            fclose(fout);
-        }
-    }
-
-    double sieve_time = omp_get_wtime() - ts;
-
-    /* At K=52, [2^71, 2^72) has 2^(71-52) = 2^19 = 524,288 total upper blocks!
-       Map caller's 2^27 block coordinates cleanly down to 2^19 blocks (shift by 8). */
-    const uint64_t u_start = (1ULL << 19);
-    const uint64_t total_u_blocks = (1ULL << 19);
-
-    uint64_t raw_count = (argc > 1) ? strtoull(argv[1], NULL, 10) : 524288ULL;
-    uint64_t raw_offset = (argc > 2) ? strtoull(argv[2], NULL, 10) : 0ULL;
-    uint64_t u_count = raw_count >> 8;
-    uint64_t u_offset = raw_offset >> 8;
-    if (u_count == 0) u_count = 1;
-    if (u_offset + u_count > total_u_blocks) u_count = total_u_blocks - u_offset;
-
-    double t0 = omp_get_wtime();
-    uint64_t failures = 0;
-
-    #pragma omp parallel for reduction(+:failures) schedule(dynamic, 16)
-    for (uint64_t b = 0; b < u_count; b++) {
-        u128 base_u = ((u128)(u_start + u_offset + b)) << K52;
-        for (uint64_t j = 0; j < num_surv; j++) {
-            u128 x0 = base_u | (u128)surv[j].r;
-            if (!check_trajectory_fast(x0, &surv[j], 2500)) {
-                #pragma omp critical
-                {
-                    fprintf(stderr, "ALERT: Unverified candidate at block %llu, r52=%llu\n",
-                            (unsigned long long)(u_offset + b), (unsigned long long)surv[j].r);
-                }
-                failures++;
-            }
-        }
-    }
-
-    double elapsed = omp_get_wtime() - t0;
-    printf("{\"sieve_sec\": %.3f, \"num_surv44\": %llu, \"u_offset\": %llu, \"u_count\": %llu, \"active_checks\": %llu, \"verify_sec\": %.3f, \"failures\": %llu}\n",
-           sieve_time,
-           (unsigned long long)num_surv,
-           (unsigned long long)u_offset,
-           (unsigned long long)u_count,
-           (unsigned long long)(u_count * num_surv),
-           elapsed,
-           (unsigned long long)failures);
-
-    free(surv);
-    return (failures == 0) ? 0 : 1;
-}
+if __name__ == "__main__":
+    limit = int(sys.argv[1]) if len(sys.argv) > 1 else 256
+    run_campaign(max_chunks=limit)
