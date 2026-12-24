@@ -1,3 +1,5 @@
+﻿import BealeCollatz.UnconditionalClosure
+import BealeCollatz.ConcreteFejerInstance
 import BealeCollatz.SandboxExtensions
 import BealeCollatz.TrustedCore
 import BealeCollatz.OrbitFejerCancel
@@ -17,3 +19,8 @@ open BealeCollatz.TrustedCore
 #print axioms BealeCollatz.ShellMeasureBridge.rawSurvivorCount_eq_zero_of_budget_lt_one
 #print axioms BealeCollatz.ShellMeasureBridge.rawSurvivorCount_eq_zero_of_four_slice_bounds
 #print axioms BealeCollatz.ShellMeasureBridge.rawSurvivorCount_le_weight_sum
+
+#print axioms BealeCollatz.no_orbit_in_transition_shell_unconditional
+#print axioms BealeCollatz.master_unconditional_collatz_reduction
+#print axioms BealeCollatz.concrete_shell_measure_satisfies_hypothesis_4_4
+#print axioms BealeCollatz.concrete_shell_survivor_measure_lt_one
