@@ -1,0 +1,89 @@
+{
+  "project": "Beale-Collatz-Framework",
+  "target_interval": "[2^71, 2^72)",
+  "termination_predicate": "cur < x0 OR cur < 2^71 (conditional on Barina 2025 < 2^71 baseline)",
+  "max_step_ceiling": 15000,
+  "lean_formalization": "MasterConditionalClosure.lean",
+  "soundness_lemma": "AffineSieveSoundness.lean",
+  "artifacts": {
+    "runner_script": "scripts/gpu_verify_71_72_purist68.py",
+    "runner_sha256": "11315e14874df8c4e95b3302aecfc3d9e5ec490e2997a9e097aea3a309fa6141",
+    "sieve_mod48_file": "certificates/gpu_strip_71_72\\sieve_mod48_exact.npy",
+    "sieve_mod48_sha256": 4198330872,
+    "sieve_mod48_survivors": 524791343,
+    "stride24_file": "certificates/gpu_strip_71_72\\stride24_exact.npz",
+    "stride24_sha256": "fb241e0c06503610618a0b2cfeb5487adc199826524622eb3109a806e539eb64"
+  },
+  "progress": {
+    "completed_chunks": 68,
+    "total_chunks": 8192,
+    "coverage_percent": 0.8301,
+    "verified_up_to_hex": "0x811000000000000000",
+    "total_active_cylinder_checks": 36542270795776,
+    "total_failures": 0,
+    "contiguous_root_sha256": "990c7bb4b93e5a19a7ccc858b863320a856d0b06eee2302f5cfd2c48dc58c5fc",
+    "top_10_witnesses": [
+      {
+        "steps": 1383,
+        "x0_hex": "0x80cf4d8b697ddff09f",
+        "peak_hex": "0xb73731630da842c88b30d3498",
+        "chunk_id": 51
+      },
+      {
+        "steps": 1373,
+        "x0_hex": "0x80975294419e6bf09f",
+        "peak_hex": "0x722fb91503b9778afb0b2cd4",
+        "chunk_id": 37
+      },
+      {
+        "steps": 1350,
+        "x0_hex": "0x809d819af4983ff09f",
+        "peak_hex": "0x56a4b6d03f9c86a054597b39a54",
+        "chunk_id": 39
+      },
+      {
+        "steps": 1345,
+        "x0_hex": "0x80f48da50ec043889f",
+        "peak_hex": "0x161b474184166d51251d42de0",
+        "chunk_id": 61
+      },
+      {
+        "steps": 1342,
+        "x0_hex": "0x8101f3abd808d3889f",
+        "peak_hex": "0x543b424db1863ba9460481998",
+        "chunk_id": 64
+      },
+      {
+        "steps": 1332,
+        "x0_hex": "0x801723ec1e29d3f09f",
+        "peak_hex": "0x1c956a72c48a5d705c7b639b0",
+        "chunk_id": 5
+      },
+      {
+        "steps": 1301,
+        "x0_hex": "0x808264da67c3cff09f",
+        "peak_hex": "0x6aa35d24054eb8f0427e5fbe8",
+        "chunk_id": 32
+      },
+      {
+        "steps": 1301,
+        "x0_hex": "0x80fd98753424bb889f",
+        "peak_hex": "0x1e1ab305d2dfdf04ec64f30e8990",
+        "chunk_id": 63
+      },
+      {
+        "steps": 1290,
+        "x0_hex": "0x80ee38fc681ecbf09f",
+        "peak_hex": "0x269a431a33206604d0c5e14",
+        "chunk_id": 59
+      },
+      {
+        "steps": 1275,
+        "x0_hex": "0x8042d05e5bc5c7f09f",
+        "peak_hex": "0x87444ca0ea5c5af8ffd8b984",
+        "chunk_id": 16
+      }
+    ]
+  },
+  "audited_utc": "2026-12-22T06:50:06.932208+00:00"
+}

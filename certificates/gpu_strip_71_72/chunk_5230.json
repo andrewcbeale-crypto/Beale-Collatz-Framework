@@ -1,0 +1,85 @@
+{
+  "chunk_id": 5230,
+  "b48_start": "0xd1b800000000000000",
+  "b48_end": "0xd1bc00000000000000",
+  "num_surv48": 524791343,
+  "active_checks": 537386335232,
+  "failures": 0,
+  "elapsed_seconds": 326.72,
+  "sha256": "4752d991c1b5a50c52141cc8bb55ca53fd00c013ab136d61db15362d1d7a0e51",
+  "top_witnesses": [
+    {
+      "x0_hex": "0xd1bb2c6fbcc513889f",
+      "peak_hex": "0x7658b0eec18de940cdaf062c0",
+      "steps": 1184,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xd1bba2aa06a58ff09f",
+      "peak_hex": "0x36f3af7e6d0aaa2b32f2a4e8",
+      "steps": 1161,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xd1b9f00393b1e3f09f",
+      "peak_hex": "0x3df2b9f05b57aaede843eb8",
+      "steps": 1159,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xd1bbc0d5aa7b3bf09f",
+      "peak_hex": "0x60c7e9baf3ddbe6511471a194",
+      "steps": 1143,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xd1b8d335aa2047f09f",
+      "peak_hex": "0x4d58a3a554f3f6070286be168",
+      "steps": 1135,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xd1ba258dcdb47bf09f",
+      "peak_hex": "0xd03459173d58144e3c5f658",
+      "steps": 1130,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xd1b916e7dd77ebf09f",
+      "peak_hex": "0x302fb78ace5c52ef9bb7ea254",
+      "steps": 1104,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xd1bb50eeae7c4bf09f",
+      "peak_hex": "0x5bdd91d8aacdd473bd054264",
+      "steps": 1099,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xd1bbc403b685e3f09f",
+      "peak_hex": "0x54de9decc0800aa94f62154aeb0",
+      "steps": 1097,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xd1bb4a3491cfc3f09f",
+      "peak_hex": "0x8eeadcf18f37a07f4fc10ca47e4",
+      "steps": 1094,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xd1b91f4264d36bf09f",
+      "peak_hex": "0xa070b44b14916bd55f1e2cf98",
+      "steps": 1091,
+      "cpu_verified": true
+    },
+    {
+      "x0_hex": "0xd1bba10a55aef3889f",
+      "peak_hex": "0xa11e84f15f3482d0b81d1f6f4",
+      "steps": 1091,
+      "cpu_verified": true
+    }
+  ],
+  "timestamp_utc": "2026-12-23T08:37:15.925469+00:00"
+}
